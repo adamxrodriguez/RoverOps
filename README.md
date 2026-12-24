@@ -100,6 +100,7 @@ flowchart LR
 
 ```text
 core/           Deterministic model, commands, state, dynamics
+mission/        Signal delay between operator and rover
 service/        Threaded simulation, configuration, JSON, HTTP/WebSocket, CLI
 dashboard/      React console and process/browser acceptance tests
 tests/          C++ domain, protocol, configuration, and concurrency tests

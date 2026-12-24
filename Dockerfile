@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends build-essential
 WORKDIR /app
 COPY CMakeLists.txt ./
 COPY core/ core/
+COPY mission/ mission/
 COPY service/ service/
 COPY tests/ tests/
 COPY third_party/ third_party/
