@@ -14,7 +14,9 @@ state transitions, short critical sections, and tests that exercise a real proce
 Phase 1 is a software simulator, runnable locally or as a shared public demo. It is not a hardware controller, validated
 robotics safety system, ROS 2 node, or physics engine.
 
-![RoverOps dashboard connected to the running C++ simulator](docs/screenshots/dashboard.png)
+![A rover driving a loop in the dashboard, with an emergency stop partway through](docs/media/roverops-demo.gif)
+
+*Real simulator, 2x speed. Phase 2 is in progress: see [the design](docs/PHASE2.md).*
 
 ## Run locally
 
