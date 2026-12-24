@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
 test('operator commands change the actual C++ rover and render live telemetry', async ({
@@ -59,4 +60,31 @@ test('dashboard reconnects after a transport close and resumes telemetry', async
   await page.goto('/');
   await expect.poll(() => connections).toBeGreaterThan(1);
   await expect(page.getByRole('status').filter({ hasText: /^Live telemetry$/ })).toBeVisible();
+});
+
+test('mapped hazards and signal delay from the config are shown', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('status').filter({ hasText: /^Live telemetry$/ })).toBeVisible();
+  await expect(page.getByTestId('rock')).toHaveCount(0);
+  await expect(page.getByTestId('delay')).toHaveCount(0);
+
+  const { scenario } = JSON.parse(readFileSync('../config/hard.json', 'utf8'));
+  await page.route('**/api/config', async (route) => {
+    const response = await route.fetch();
+    const { signal_delay_s, hazards } = scenario;
+    await route.fulfill({ json: { ...(await response.json()), signal_delay_s, hazards } });
+  });
+  await page.reload();
+  await expect(page.getByTestId('rock')).toHaveCount(12);
+  await expect(page.getByTestId('sand')).toHaveCount(4);
+  await expect(page.getByTestId('delay')).toContainText('4 S EACH WAY');
+});
+
+test('localize holds the rover still until the fix is done', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Localize/ }).click();
+  await expect(page.getByTestId('mode')).toHaveText('localizing');
+  await expect(page.getByRole('button', { name: 'Return home', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Emergency stop/ })).toBeEnabled();
+  await expect(page.getByTestId('mode')).toHaveText('idle', { timeout: 25_000 });
 });

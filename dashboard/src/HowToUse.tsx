@@ -73,7 +73,8 @@ export function HowToUse() {
               <p>
                 <strong>Set velocity</strong> changes its speed. <strong>Pause</strong> holds it
                 still; <strong>Resume</strong> continues. <strong>Return home</strong> sends it back
-                to the starting point.
+                to the starting point. <strong>Localize</strong> stands still for 20 seconds to
+                correct the position reading.
               </p>
             </li>
           </ol>

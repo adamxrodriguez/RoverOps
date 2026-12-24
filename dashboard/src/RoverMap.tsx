@@ -1,21 +1,31 @@
-import type { Position, Telemetry } from './types';
+import type { Hazard, Position, Telemetry } from './types';
 
-export function RoverMap({ state, trail }: { state: Telemetry | null; trail: Position[] }) {
+export function RoverMap({
+  state,
+  trail,
+  hazards,
+}: {
+  state: Telemetry | null;
+  trail: Position[];
+  hazards: Hazard[];
+}) {
   const points = [...trail, state?.position, state?.waypoint, state?.home].filter(
     (p): p is Position => !!p,
   );
   const extent = Math.max(
     10,
     ...points.flatMap((p) => [Math.abs(p.x_m) * 1.25, Math.abs(p.y_m) * 1.25]),
+    ...hazards.flatMap((h) => [Math.abs(h.x_m) + h.radius_m, Math.abs(h.y_m) + h.radius_m]),
   );
   const scale = 210 / extent;
+  const crashed = state?.mode === 'crashed';
   const xy = (p: Position) => `${260 + p.x_m * scale},${240 - p.y_m * scale}`;
   return (
     <div className="map-wrap">
       <svg
         viewBox="0 0 520 480"
         role="img"
-        aria-label="Rover map showing home, trail, heading, and target waypoint"
+        aria-label="Rover map showing home, trail, heading, target waypoint, and any mapped hazards"
       >
         <defs>
           <pattern id="grid" width="42" height="42" x="8" y="-12" patternUnits="userSpaceOnUse">
@@ -23,6 +33,16 @@ export function RoverMap({ state, trail }: { state: Telemetry | null; trail: Pos
           </pattern>
         </defs>
         <rect width="520" height="480" fill="url(#grid)" />
+        {hazards.map((h) => (
+          <circle
+            key={`${h.kind}:${h.x_m}:${h.y_m}`}
+            className={`hazard ${h.kind}`}
+            data-testid={h.kind}
+            cx={260 + h.x_m * scale}
+            cy={240 - h.y_m * scale}
+            r={h.radius_m * scale}
+          />
+        ))}
         <line x1="30" y1="240" x2="490" y2="240" stroke="#48616a" />
         <line x1="260" y1="20" x2="260" y2="460" stroke="#48616a" />
         <text x="491" y="232" className="map-label">
@@ -53,10 +73,14 @@ export function RoverMap({ state, trail }: { state: Telemetry | null; trail: Pos
         ) : null}
         {state ? (
           <g transform={`translate(${xy(state.position)})`}>
-            <circle r="20" fill="#53d9ba" fillOpacity="0.1" />
+            <circle
+              r="20"
+              fill={crashed ? '#ff7b7b' : '#53d9ba'}
+              fillOpacity={crashed ? 0.3 : 0.1}
+            />
             <path
               d="M 13 0 L -9 -8 L -5 0 L -9 8 Z"
-              fill="#74f0d1"
+              fill={crashed ? '#ff9c9c' : '#74f0d1'}
               stroke="#112b28"
               strokeWidth="1.5"
               transform={`rotate(${(-state.heading_rad * 180) / Math.PI})`}

@@ -40,7 +40,9 @@ export function useTelemetry() {
             if (
               !disposed &&
               Number.isFinite(config.max_velocity_mps) &&
-              Number.isFinite(config.world_limit_m)
+              Number.isFinite(config.world_limit_m) &&
+              Number.isFinite(config.signal_delay_s) &&
+              Array.isArray(config.hazards)
             )
               setLimits(config);
           })

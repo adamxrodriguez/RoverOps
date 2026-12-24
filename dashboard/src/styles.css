@@ -417,6 +417,31 @@ p {
 .target-legend {
   color: #e8b96e;
 }
+.hazard.rock {
+  fill: #7a5450;
+  stroke: #c98f86;
+}
+.hazard.sand {
+  fill: #8d7442;
+  fill-opacity: 0.35;
+  stroke: #b99a5c;
+  stroke-dasharray: 4 3;
+}
+.hazard-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-left: 6px;
+}
+.hazard-legend .rock {
+  background: #7a5450;
+  border: 1px solid #c98f86;
+}
+.hazard-legend .sand {
+  background: #8d744259;
+  border: 1px dashed #b99a5c;
+}
 .position {
   margin-left: auto;
   font: 11px monospace;
@@ -485,6 +510,9 @@ p {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 9px;
+}
+.wide {
+  grid-column: 1 / -1;
 }
 .emergency {
   background: #45272b;

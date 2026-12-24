@@ -43,7 +43,11 @@ export default function App() {
   const ready = live && !!limits && !pending;
   const running = state?.mode === 'navigating' || state?.mode === 'returning_home';
   const stopped = state?.mode === 'paused' || state?.mode === 'emergency_stopped';
-  const depleted = state?.battery_percent === 0;
+  // The gauge can be stuck, so trust the mode over the reading.
+  const dead =
+    state?.battery_percent === 0 || state?.mode === 'depleted' || state?.mode === 'crashed';
+  const localizing = state?.mode === 'localizing';
+  const hazards = limits?.hazards ?? [];
   const distance = state?.waypoint
     ? Math.hypot(state.waypoint.x_m - state.position.x_m, state.waypoint.y_m - state.position.y_m)
     : undefined;
@@ -64,6 +68,11 @@ export default function App() {
           </div>
         </div>
         <div className="top-status">
+          {limits?.signal_delay_s ? (
+            <span className="simulation-label" data-testid="delay">
+              SIGNAL DELAY {limits.signal_delay_s} S EACH WAY
+            </span>
+          ) : null}
           <span className="simulation-label">SIMULATION</span>
           <span className={`connection ${live ? 'online' : ''}`} role="status">
             <i />
@@ -87,7 +96,7 @@ export default function App() {
           <p>Command, observe, and understand the system.</p>
         </div>
         <div
-          className={`mode-badge ${state?.mode === 'emergency_stopped' ? 'danger-text' : ''}`}
+          className={`mode-badge ${state?.mode === 'emergency_stopped' || state?.mode === 'crashed' ? 'danger-text' : ''}`}
           data-testid="mode"
         >
           {modeLabel(state?.mode)}
@@ -138,13 +147,18 @@ export default function App() {
             <h3>Mission view</h3>
             <span className="subtle">METERS · SIMULATED WORLD</span>
           </div>
-          <RoverMap state={state} trail={trail} />
+          <RoverMap state={state} trail={trail} hazards={hazards} />
           <div className="map-footer">
             <span>
               <i className="legend-dot" />
               Rover & trail
             </span>
             <span className="target-legend">⊕ Waypoint</span>
+            {hazards.length ? (
+              <span className="hazard-legend">
+                <i className="rock" /> Rock <i className="sand" /> Sand
+              </span>
+            ) : null}
             <span className="position" data-testid="position">
               X {number(state?.position.x_m)} / Y {number(state?.position.y_m)}
             </span>
@@ -194,7 +208,7 @@ export default function App() {
                   />
                 </label>
               </div>
-              <button className="secondary full" disabled={!ready || stopped || depleted}>
+              <button className="secondary full" disabled={!ready || stopped || dead || localizing}>
                 Set waypoint
               </button>
             </form>
@@ -222,7 +236,7 @@ export default function App() {
                   onChange={(e) => setVelocity(e.target.value)}
                 />
                 <span>m/s</span>
-                <button className="secondary" disabled={!ready || depleted}>
+                <button className="secondary" disabled={!ready || dead}>
                   Set velocity
                 </button>
               </div>
@@ -235,7 +249,7 @@ export default function App() {
                 <button
                   className="primary"
                   onClick={() => void send({ command: 'start' })}
-                  disabled={!ready || running || stopped || depleted || !state?.waypoint}
+                  disabled={!ready || running || stopped || dead || localizing || !state?.waypoint}
                 >
                   Start
                 </button>
@@ -249,16 +263,25 @@ export default function App() {
                 <button
                   className="secondary"
                   onClick={() => void send({ command: 'resume' })}
-                  disabled={!ready || !stopped || depleted}
+                  disabled={!ready || !stopped || dead}
                 >
                   Resume
                 </button>
                 <button
                   className="secondary"
                   onClick={() => void send({ command: 'return_home' })}
-                  disabled={!ready || stopped || depleted}
+                  disabled={!ready || stopped || dead || localizing}
                 >
                   Return home
+                </button>
+                <button
+                  className="secondary wide"
+                  onClick={() => void send({ command: 'localize' })}
+                  disabled={
+                    !ready || running || dead || localizing || state?.mode === 'emergency_stopped'
+                  }
+                >
+                  {localizing ? 'Localizing…' : 'Localize (20 s)'}
                 </button>
               </div>
             </div>
@@ -287,7 +310,7 @@ export default function App() {
         <section className="panel">
           <div className="panel-heading">
             <h3>Sensor health</h3>
-            <span className="subtle">IDEAL SIMULATED DEVICES</span>
+            <span className="subtle">SIMULATED DEVICES</span>
           </div>
           <div className="sensor-list">
             {state?.sensors.map((sensor) => (
@@ -328,7 +351,7 @@ export default function App() {
       </div>
       <footer>
         <span>
-          ROVEROPS <span className="subtle">/ PHASE 01</span>
+          ROVEROPS <span className="subtle">/ PHASE 02</span>
         </span>
         <span>
           {state

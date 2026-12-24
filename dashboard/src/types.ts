@@ -28,6 +28,7 @@ export type Telemetry = {
   warnings: string[];
   errors: string[];
 };
+export type Hazard = Position & { kind: 'rock' | 'sand'; radius_m: number };
 export type Limits = {
   public_demo?: boolean;
   max_velocity_mps: number;
@@ -35,6 +36,8 @@ export type Limits = {
   arrival_tolerance_m: number;
   tick_hz: number;
   telemetry_hz: number;
+  signal_delay_s: number;
+  hazards: Hazard[];
 };
 export type Command =
   | { command: 'start' | 'pause' | 'resume' | 'emergency_stop' | 'return_home' | 'localize' }
