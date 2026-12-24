@@ -140,6 +140,9 @@ json telemetry_json(const Snapshot& snapshot) {
                            {"health", to_string(sensor.health)},
                            {"source", sensor.source},
                            {"timestamp_unix_ms", snapshot.timestamp_unix_ms}});
+    auto warnings = s.warnings;
+    if (!snapshot.command_error.empty())
+        warnings.push_back("Command refused on arrival: " + snapshot.command_error);
     json waypoint = nullptr;
     if (s.waypoint)
         waypoint = {{"x_m", s.waypoint->x_m}, {"y_m", s.waypoint->y_m}};
@@ -158,7 +161,7 @@ json telemetry_json(const Snapshot& snapshot) {
             {"mode", to_string(s.mode)},
             {"waypoint", waypoint},
             {"sensors", sensors},
-            {"warnings", s.warnings},
+            {"warnings", warnings},
             {"errors", s.errors}};
 }
 } // namespace roverops

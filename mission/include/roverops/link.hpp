@@ -1,6 +1,7 @@
 #pragma once
 
 #include "roverops/rover.hpp"
+#include <cstddef>
 #include <deque>
 #include <string>
 #include <vector>
@@ -22,6 +23,7 @@ class Link {
 
     // Operator to rover.
     void send(double now_s, Command command);
+    [[nodiscard]] std::size_t in_flight() const noexcept { return uplink_.size(); }
     [[nodiscard]] std::vector<Command> arrivals(double now_s); // Due by now, in the order sent.
 
     // Rover to operator.

@@ -39,7 +39,7 @@ target_link_libraries(roverops_mission PUBLIC roverops_core)
 
 add_library(roverops_service service/src/simulation.cpp service/src/protocol.cpp)
 target_include_directories(roverops_service PUBLIC service/include)
-target_link_libraries(roverops_service PUBLIC roverops_core roverops_json Threads::Threads)
+target_link_libraries(roverops_service PUBLIC roverops_mission roverops_json Threads::Threads)
 
 add_executable(roverops service/src/main.cpp service/src/api_server.cpp)
 target_include_directories(roverops SYSTEM PRIVATE third_party/httplib)
@@ -47,9 +47,9 @@ target_compile_definitions(roverops PRIVATE CPPHTTPLIB_WEBSOCKET_MAX_PAYLOAD_LEN
 target_link_libraries(roverops PRIVATE roverops_service)
 
 if(BUILD_TESTING)
-  add_executable(roverops_tests tests/rover_tests.cpp tests/world_tests.cpp tests/fault_tests.cpp tests/link_tests.cpp tests/service_tests.cpp)
+  add_executable(roverops_tests tests/rover_tests.cpp tests/world_tests.cpp tests/fault_tests.cpp tests/link_tests.cpp tests/scenario_tests.cpp tests/service_tests.cpp)
   target_include_directories(roverops_tests SYSTEM PRIVATE third_party/doctest)
-  target_link_libraries(roverops_tests PRIVATE roverops_service roverops_mission)
+  target_link_libraries(roverops_tests PRIVATE roverops_service)
   add_test(NAME roverops_unit COMMAND roverops_tests)
   set_tests_properties(roverops_unit PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 30)
 endif()
