@@ -40,7 +40,15 @@ std::string_view to_string(Mode mode) {
 }
 
 std::string_view to_string(Health health) {
-    return health == Health::nominal ? "nominal" : "unavailable";
+    switch (health) {
+    case Health::nominal:
+        return "nominal";
+    case Health::degraded:
+        return "degraded";
+    case Health::unavailable:
+        return "unavailable";
+    }
+    return "unknown";
 }
 
 void DynamicsConfig::validate() const {
@@ -223,7 +231,8 @@ void Rover::step(std::chrono::duration<double> elapsed) {
     truth_.battery_percent = std::max(
         0.0, truth_.battery_percent - config_.idle_drain_percent_per_s * dt -
                  config_.motion_drain_percent_per_m * travelled * (sand ? sand_drain_factor : 1.0));
-    state_.battery_percent = truth_.battery_percent;
+    if (!failing(FaultKind::battery_stuck))
+        state_.battery_percent = truth_.battery_percent;
     if (truth_.battery_percent == 0.0) {
         state_.velocity_mps = 0.0;
         // Do not silently release a latched E-stop, or hide a crash, when the battery runs out.
@@ -233,7 +242,22 @@ void Rover::step(std::chrono::duration<double> elapsed) {
     refresh_diagnostics();
 }
 
+bool Rover::failing(FaultKind kind) const {
+    return std::any_of(faults_.begin(), faults_.end(), [&](const Fault& fault) {
+        return fault.kind == kind && state_.simulation_time_s >= fault.at_s;
+    });
+}
+
 void Rover::refresh_diagnostics() {
+    for (const auto& fault : faults_) {
+        if (fault.silent || state_.simulation_time_s < fault.at_s)
+            continue;
+        const std::string_view name =
+            fault.kind == FaultKind::odometry_drift ? "odometry" : "battery";
+        for (auto& sensor : state_.sensors)
+            if (sensor.name == name)
+                sensor.health = Health::degraded;
+    }
     state_.warnings.clear();
     state_.errors.clear();
     if (state_.battery_percent <= config_.low_battery_percent)

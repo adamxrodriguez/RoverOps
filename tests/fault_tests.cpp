@@ -102,3 +102,39 @@ TEST_CASE("drift starts on time, and bad faults are rejected") {
                     std::invalid_argument);
     CHECK(parse_command({{"command", "localize"}}).type == CommandType::localize);
 }
+
+TEST_CASE("a stuck gauge keeps reading full while the real battery dies") {
+    DynamicsConfig config;
+    config.motion_drain_percent_per_m = 2; // 50 m on a full charge.
+    Rover rover(config, {}, {{FaultKind::battery_stuck, 5, {}, true}});
+    drive(rover, {0, 100});
+    CHECK(rover.state().mode == Mode::depleted);
+    CHECK(rover.truth().battery_percent == 0);
+    CHECK(rover.state().battery_percent > 80);
+    CHECK_FALSE(rover.apply({CommandType::start}).ok);
+}
+
+TEST_CASE("loud faults mark their sensor degraded, silent faults do not") {
+    const auto health = [](const Rover& rover, std::size_t sensor) {
+        return to_string(rover.state().sensors.at(sensor).health);
+    };
+    for (const auto kind : {FaultKind::odometry_drift, FaultKind::battery_stuck}) {
+        const std::size_t sensor = kind == FaultKind::odometry_drift ? 0 : 2;
+        Rover loud({}, {}, {{kind, 1, {0.05, 0}, false}});
+        Rover silent({}, {}, {{kind, 1, {0.05, 0}, true}});
+        CHECK(health(loud, sensor) == "nominal"); // The fault has not started yet.
+        wait(loud, 2);
+        wait(silent, 2);
+        CHECK(health(loud, sensor) == "degraded");
+        CHECK(health(silent, sensor) == "nominal");
+        CHECK(health(loud, 1) == "nominal"); // The IMU is untouched.
+    }
+}
+
+TEST_CASE("a silent fault leaves nothing in telemetry that names it") {
+    Rover rover({}, {}, {{FaultKind::odometry_drift, 0, {0.05, 0}, true}});
+    drive(rover, {0, 20});
+    const auto text = telemetry_json({rover.state(), 1, 1, 0}).dump();
+    for (const auto* word : {"drift", "fault", "degraded", "silent", "truth"})
+        CHECK(text.find(word) == std::string::npos);
+}

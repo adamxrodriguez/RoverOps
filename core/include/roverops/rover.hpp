@@ -32,7 +32,7 @@ enum class CommandType {
     return_home,
     localize
 };
-enum class Health { nominal, unavailable };
+enum class Health { nominal, degraded, unavailable };
 
 std::string_view to_string(Mode mode);
 std::string_view to_string(Health health);
@@ -54,7 +54,7 @@ struct DynamicsConfig {
 struct SensorStatus {
     std::string name;
     Health health{Health::nominal};
-    // Phase 1 reports ideal simulated devices; it does not pretend to read hardware.
+    // Every device is simulated; nothing here pretends to read hardware.
     std::string source{"simulated"};
 };
 
@@ -103,6 +103,7 @@ class Rover {
     void step(std::chrono::duration<double> elapsed);
 
   private:
+    [[nodiscard]] bool failing(FaultKind kind) const;
     void refresh_diagnostics();
     DynamicsConfig config_;
     World world_;
