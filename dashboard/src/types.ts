@@ -7,7 +7,8 @@ export type Mode =
   | 'emergency_stopped'
   | 'arrived'
   | 'depleted'
-  | 'crashed';
+  | 'crashed'
+  | 'localizing';
 export type Telemetry = {
   type: 'telemetry';
   schema_version: 1;
@@ -36,7 +37,7 @@ export type Limits = {
   telemetry_hz: number;
 };
 export type Command =
-  | { command: 'start' | 'pause' | 'resume' | 'emergency_stop' | 'return_home' }
+  | { command: 'start' | 'pause' | 'resume' | 'emergency_stop' | 'return_home' | 'localize' }
   | { command: 'set_velocity'; velocity_mps: number }
   | { command: 'set_waypoint'; x_m: number; y_m: number };
 
@@ -75,6 +76,7 @@ export function isTelemetry(value: unknown): value is Telemetry {
       'arrived',
       'depleted',
       'crashed',
+      'localizing',
     ].includes(String(v.mode)) &&
     strings(v.warnings) &&
     strings(v.errors) &&

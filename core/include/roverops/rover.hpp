@@ -1,5 +1,6 @@
 #pragma once
 
+#include "roverops/fault.hpp"
 #include "roverops/world.hpp"
 #include <chrono>
 #include <optional>
@@ -17,8 +18,10 @@ enum class Mode {
     returning_home,
     arrived,
     depleted,
-    crashed
+    crashed,
+    localizing
 };
+inline constexpr double localize_duration_s = 20.0;
 enum class CommandType {
     start,
     pause,
@@ -26,7 +29,8 @@ enum class CommandType {
     resume,
     set_velocity,
     set_waypoint,
-    return_home
+    return_home,
+    localize
 };
 enum class Health { nominal, unavailable };
 
@@ -92,7 +96,7 @@ struct CommandResult {
 // A deterministic value object. Synchronization belongs to Simulation, not this model.
 class Rover {
   public:
-    explicit Rover(DynamicsConfig config = {}, World world = {});
+    explicit Rover(DynamicsConfig config = {}, World world = {}, std::vector<Fault> faults = {});
     [[nodiscard]] const RoverState& state() const noexcept { return state_; }
     [[nodiscard]] const GroundTruth& truth() const noexcept { return truth_; }
     [[nodiscard]] CommandResult apply(const Command& command);
@@ -102,10 +106,13 @@ class Rover {
     void refresh_diagnostics();
     DynamicsConfig config_;
     World world_;
+    std::vector<Fault> faults_;
     RoverState state_;
     GroundTruth truth_;
     Mode resume_mode_{Mode::idle};
     Mode before_estop_{Mode::idle};
+    Mode after_localize_{Mode::idle};
+    double localize_left_s_{};
 };
 
 } // namespace roverops

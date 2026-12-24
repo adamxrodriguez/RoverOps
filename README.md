@@ -201,7 +201,8 @@ curl -X POST http://127.0.0.1:8080/api/commands \
   -H 'Content-Type: application/json' -d '{"command":"emergency_stop"}'
 ```
 
-Other command names are `pause`, `resume`, and `return_home`, with no extra fields.
+Other command names are `pause`, `resume`, `return_home`, and `localize`, with no extra
+fields. `localize` needs a stationary rover and takes 20 simulated seconds.
 Unknown keys are rejected to catch spelling mistakes. Success is
 `{"ok":true,"message":"Command applied","state":{...}}`. Failure is
 `{"ok":false,"error":{"code":"invalid_transition","message":"..."}}`.

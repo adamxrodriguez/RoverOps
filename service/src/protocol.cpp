@@ -110,7 +110,8 @@ Command parse_command(const json& payload) {
         {"resume", CommandType::resume},
         {"set_velocity", CommandType::set_velocity},
         {"set_waypoint", CommandType::set_waypoint},
-        {"return_home", CommandType::return_home}};
+        {"return_home", CommandType::return_home},
+        {"localize", CommandType::localize}};
     const auto found = types.find(name);
     if (found == types.end())
         throw std::invalid_argument("Unknown command: " + name);

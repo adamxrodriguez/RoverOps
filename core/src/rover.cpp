@@ -33,6 +33,8 @@ std::string_view to_string(Mode mode) {
         return "depleted";
     case Mode::crashed:
         return "crashed";
+    case Mode::localizing:
+        return "localizing";
     }
     return "unknown";
 }
@@ -55,9 +57,12 @@ void DynamicsConfig::validate() const {
     }
 }
 
-Rover::Rover(DynamicsConfig config, World world) : config_(config), world_(std::move(world)) {
+Rover::Rover(DynamicsConfig config, World world, std::vector<Fault> faults)
+    : config_(config), world_(std::move(world)), faults_(std::move(faults)) {
     config_.validate();
     world_.validate();
+    for (const auto& fault : faults_)
+        fault.validate();
     state_.target_velocity_mps = config_.initial_target_velocity_mps;
     truth_.battery_percent = config_.initial_battery_percent;
     state_.battery_percent = truth_.battery_percent;
@@ -86,6 +91,9 @@ CommandResult Rover::apply(const Command& command) {
         return reject("Rover has crashed; restart the simulator to try again");
     if (truth_.battery_percent <= 0.0)
         return reject("Battery depleted; restart the simulator to recharge");
+
+    if (state_.mode == Mode::localizing && command.type != CommandType::set_velocity)
+        return reject("Localization in progress; wait for it to finish");
 
     switch (command.type) {
     case CommandType::start:
@@ -132,6 +140,14 @@ CommandResult Rover::apply(const Command& command) {
         state_.waypoint = state_.home;
         state_.mode = Mode::returning_home;
         break;
+    case CommandType::localize:
+        if (active(state_.mode) || state_.mode == Mode::emergency_stopped)
+            return reject("Localize requires a stationary rover; pause first");
+        // A paused mission stays paused. "Arrived" may prove false once the estimate is fixed.
+        after_localize_ = state_.mode == Mode::paused ? Mode::paused : Mode::idle;
+        localize_left_s_ = localize_duration_s;
+        state_.mode = Mode::localizing;
+        break;
     case CommandType::emergency_stop:
         break; // Handled above.
     }
@@ -144,6 +160,13 @@ void Rover::step(std::chrono::duration<double> elapsed) {
     if (!between(dt, 0.000001, 0.1))
         throw std::invalid_argument("Simulation step must be in (0, 0.1] seconds");
     state_.simulation_time_s += dt;
+    if (state_.mode == Mode::localizing) {
+        localize_left_s_ -= dt;
+        if (localize_left_s_ <= 1e-9) {
+            state_.position = truth_.position;
+            state_.mode = after_localize_;
+        }
+    }
     double travelled = 0.0;
     const bool sand = world_.in_sand(truth_.position);
     if (active(state_.mode) && state_.waypoint) {
@@ -179,6 +202,13 @@ void Rover::step(std::chrono::duration<double> elapsed) {
             truth_.distance_m += travelled;
             state_.position.x_m += moved.x_m;
             state_.position.y_m += moved.y_m;
+            for (const auto& fault : faults_) {
+                if (fault.kind == FaultKind::odometry_drift &&
+                    state_.simulation_time_s >= fault.at_s) {
+                    state_.position.x_m += travelled * fault.drift_per_m.x_m;
+                    state_.position.y_m += travelled * fault.drift_per_m.y_m;
+                }
+            }
             // Rocks are hit where the rover really is, not where it thinks it is.
             for (const auto& hazard : world_.hazards) {
                 if (hazard.kind == HazardKind::rock &&
