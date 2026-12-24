@@ -8,6 +8,7 @@
 namespace roverops {
 struct AppConfig {
     DynamicsConfig dynamics;
+    Scenario scenario;
     std::string host{"127.0.0.1"};
     int port{8080};
     int tick_hz{50};
@@ -20,5 +21,7 @@ struct AppConfig {
 };
 AppConfig load_config(const std::filesystem::path& path);
 Command parse_command(const nlohmann::json& payload);
+// What an operator may know up front. Faults are left out on purpose: finding them is the job.
+nlohmann::json public_config_json(const AppConfig& config);
 nlohmann::json telemetry_json(const Snapshot& snapshot);
 } // namespace roverops

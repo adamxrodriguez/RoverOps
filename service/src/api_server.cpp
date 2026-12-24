@@ -48,13 +48,7 @@ ApiServer::ApiServer(Simulation& simulation, AppConfig config)
         respond(res, 200, {{"status", "ok"}, {"service", "roverops"}, {"schema_version", 1}});
     });
     server_->Get("/api/config", [this](const auto&, auto& res) {
-        respond(res, 200,
-                {{"max_velocity_mps", config_.dynamics.max_velocity_mps},
-                 {"world_limit_m", config_.dynamics.world_limit_m},
-                 {"arrival_tolerance_m", config_.dynamics.arrival_tolerance_m},
-                 {"tick_hz", config_.tick_hz},
-                 {"telemetry_hz", config_.telemetry_hz},
-                 {"public_demo", config_.public_demo}});
+        respond(res, 200, public_config_json(config_));
     });
     server_->Get("/api/state", [this](const auto&, auto& res) {
         respond(res, 200, telemetry_json(simulation_.snapshot()));

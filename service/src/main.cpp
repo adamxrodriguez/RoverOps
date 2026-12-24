@@ -62,7 +62,7 @@ int main(int argc, char** argv) {
         std::signal(SIGTERM, signal_handler);
         std::signal(SIGPIPE, SIG_IGN);
 
-        roverops::Simulation simulation(config.dynamics, config.tick_hz);
+        roverops::Simulation simulation(config.dynamics, config.tick_hz, config.scenario);
         roverops::ApiServer api(simulation, config);
         if (!api.bind())
             throw std::runtime_error("Cannot bind " + config.host + ":" +

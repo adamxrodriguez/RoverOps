@@ -1,0 +1,46 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8080,
+    "tick_hz": 50,
+    "telemetry_hz": 10,
+    "max_websocket_clients": 4,
+    "allowed_origins": ["http://127.0.0.1:5173", "http://localhost:5173"]
+  },
+  "dynamics": {
+    "max_velocity_mps": 3.0,
+    "initial_target_velocity_mps": 1.0,
+    "acceleration_mps2": 0.8,
+    "max_turn_rate_radps": 1.2,
+    "arrival_tolerance_m": 0.15,
+    "world_limit_m": 100.0,
+    "initial_battery_percent": 30.0,
+    "low_battery_percent": 20.0,
+    "idle_drain_percent_per_s": 0.01,
+    "motion_drain_percent_per_m": 0.2
+  },
+  "scenario": {
+    "signal_delay_s": 4,
+    "faults": [
+      { "kind": "odometry_drift", "at_s": 20, "x_per_m": 0.05, "y_per_m": -0.03, "silent": false }
+    ],
+    "hazards": [
+      { "kind": "rock", "x_m": 13, "y_m": 8, "radius_m": 3 },
+      { "kind": "rock", "x_m": 6, "y_m": 20, "radius_m": 4 },
+      { "kind": "rock", "x_m": 24, "y_m": 3, "radius_m": 4 },
+      { "kind": "rock", "x_m": 25, "y_m": 19, "radius_m": 3.5 },
+      { "kind": "rock", "x_m": 36, "y_m": 12, "radius_m": 3 },
+      { "kind": "rock", "x_m": 33, "y_m": 31, "radius_m": 3.5 },
+      { "kind": "rock", "x_m": -12, "y_m": 9, "radius_m": 4 },
+      { "kind": "rock", "x_m": -20, "y_m": -13, "radius_m": 5 },
+      { "kind": "rock", "x_m": 9, "y_m": -15, "radius_m": 4 },
+      { "kind": "rock", "x_m": 29, "y_m": -14, "radius_m": 5 },
+      { "kind": "rock", "x_m": -27, "y_m": 24, "radius_m": 5 },
+      { "kind": "rock", "x_m": -6, "y_m": -32, "radius_m": 4 },
+      { "kind": "sand", "x_m": 17, "y_m": 29, "radius_m": 6 },
+      { "kind": "sand", "x_m": 40, "y_m": -3, "radius_m": 6 },
+      { "kind": "sand", "x_m": -10, "y_m": -12, "radius_m": 5 },
+      { "kind": "sand", "x_m": -14, "y_m": 33, "radius_m": 7 }
+    ]
+  }
+}

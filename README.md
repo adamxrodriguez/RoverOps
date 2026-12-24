@@ -99,7 +99,7 @@ flowchart LR
 ```
 
 ```text
-core/           Deterministic model, commands, state, dynamics
+core/           Deterministic model, commands, state, dynamics, hazards, faults
 mission/        Signal delay between operator and rover
 service/        Threaded simulation, configuration, JSON, HTTP/WebSocket, CLI
 dashboard/      React console and process/browser acceptance tests
@@ -154,7 +154,8 @@ owns HTTP workers and WebSocket sessions. No application object needs shared own
 One mutex serializes model steps, commands, and snapshot copies. A snapshot is an
 owned value: serialization and network writes occur after unlocking. Commands are
 applied synchronously under that lock; an HTTP success means the command was applied,
-not just queued. Its returned state is a subsequent snapshot and can include another
+not just queued. The exception is a scenario with signal delay, where success means
+"sent" and a refusal arrives later as a telemetry warning. Its returned state is a subsequent snapshot and can include another
 concurrent command. There is no multi-command transaction or multi-operator arbitration.
 
 Each WebSocket uses a library worker plus heartbeat thread. Its loop processes
@@ -179,7 +180,7 @@ origin. Render terminates TLS in front of the container.
 | Method / path | Behavior |
 | --- | --- |
 | `GET /api/health` | Readiness and schema version |
-| `GET /api/config` | Public motion limits and update rates |
+| `GET /api/config` | Motion limits, update rates, signal delay, and mapped hazards |
 | `GET /api/state` | Latest complete telemetry snapshot |
 | `POST /api/commands` | Validate and synchronously apply a command |
 | `WS /ws/telemetry` | Server-to-client telemetry; commands use REST |
@@ -254,7 +255,28 @@ wrong types, non-finite values, and invalid ranges fail startup with an error.
 | `motion_drain_percent_per_m` | 0.006 | 0–10 |
 
 Dynamics keys are under `dynamics`. Initial position/home is `(0,0)` and heading is
-zero. Startup has no active waypoint or mission. Sensor fault simulation is future work.
+zero. Startup has no active waypoint or mission.
+
+### Hard mode
+
+```sh
+./build/roverops --config config/hard.json
+```
+
+[config/hard.json](config/hard.json) adds rocks, sand, a 30 % battery that drains fast,
+a drifting position sensor, and a 4 second signal delay each way. A straight line to
+`(40, 22)` ends in a crash. A test proves a careful route gets there and back.
+
+These go in an optional `scenario` section. Leave it out for the empty Phase 1 world.
+
+| Setting | Meaning |
+| --- | --- |
+| `signal_delay_s` | 0-60, one way |
+| `hazards[]` | `kind` (`rock` or `sand`), `x_m`, `y_m`, `radius_m` |
+| `faults[]` | `kind` (`odometry_drift` or `battery_stuck`), `at_s`, optional `silent`; drift also needs `x_per_m` and `y_per_m` |
+
+A crash lasts until the simulator restarts, so public-demo mode refuses to start with
+rocks. The API reports hazards and delay but never faults. See [the design](docs/PHASE2.md).
 
 ## Verify and develop
 
@@ -297,11 +319,12 @@ in [verification](docs/VERIFICATION.md).
 
 ## Limitations and next steps
 
-- Kinematics use an ideal point rover on a flat plane. No wheel slip, traction,
-  obstacle avoidance, localization uncertainty, terrain, or rigid-body physics.
+- Kinematics use a round rover on a flat plane with circular hazards. No wheel slip,
+  obstacle avoidance, terrain height, or rigid-body physics.
 - Pause/E-stop set simulated velocity to zero immediately. That is deliberately
   idealized and does not model actuator braking distance or a hardware interlock.
-- Sensor status is ideal and simulated; battery discharge is a simple heuristic.
+- Sensors are simulated and perfect unless a scenario adds a fault. The IMU cannot fail
+  yet. Battery discharge is a simple heuristic.
 - No persistence, authentication, command audit database, rate limiting, mission
   queue, multiple rovers, or hard real-time scheduling. Restart resets the simulation.
 - A browser connection loss does not stop an autonomous mission. Hardware integration

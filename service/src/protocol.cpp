@@ -29,6 +29,14 @@ void read_int(const json& object, const char* key, int& value) {
 
 void AppConfig::validate() const {
     dynamics.validate();
+    scenario.world.validate();
+    for (const auto& fault : scenario.faults)
+        fault.validate();
+    (void)Link(scenario.signal_delay_s); // Checks the range.
+    for (const auto& hazard : scenario.world.hazards)
+        if (public_demo && hazard.kind == HazardKind::rock)
+            throw std::invalid_argument(
+                "A public demo cannot contain rocks: one crash would end it for every viewer");
     if (host != "127.0.0.1" && host != "0.0.0.0")
         throw std::invalid_argument("host must be 127.0.0.1 or 0.0.0.0");
     if (host == "0.0.0.0" && !public_demo)
@@ -50,12 +58,68 @@ void AppConfig::validate() const {
         throw std::invalid_argument("max_websocket_clients must be between 1 and 8");
 }
 
+namespace {
+double number(const json& object, const char* key) {
+    if (!object.contains(key) || !object.at(key).is_number())
+        throw std::invalid_argument(std::string(key) + " is required and must be a number");
+    return object.at(key).get<double>();
+}
+
+const json& list(const json& object, const char* key) {
+    if (!object.at(key).is_array())
+        throw std::invalid_argument(std::string(key) + " must be a list");
+    return object.at(key);
+}
+
+template <typename Kind>
+Kind kind_of(const json& object, const std::map<std::string, Kind>& kinds) {
+    const auto found = kinds.find(object.value("kind", ""));
+    if (found == kinds.end())
+        throw std::invalid_argument("Unknown or missing kind in scenario");
+    return found->second;
+}
+
+Scenario parse_scenario(const json& input) {
+    check_keys(input, {"hazards", "faults", "signal_delay_s"});
+    Scenario scenario;
+    if (input.contains("signal_delay_s"))
+        scenario.signal_delay_s = number(input, "signal_delay_s");
+    if (input.contains("hazards")) {
+        for (const auto& item : list(input, "hazards")) {
+            check_keys(item, {"kind", "x_m", "y_m", "radius_m"});
+            scenario.world.hazards.push_back(
+                {kind_of<HazardKind>(item,
+                                     {{"rock", HazardKind::rock}, {"sand", HazardKind::sand}}),
+                 {number(item, "x_m"), number(item, "y_m")},
+                 number(item, "radius_m")});
+        }
+    }
+    if (input.contains("faults")) {
+        for (const auto& item : list(input, "faults")) {
+            Fault fault;
+            fault.kind = kind_of<FaultKind>(item, {{"odometry_drift", FaultKind::odometry_drift},
+                                                   {"battery_stuck", FaultKind::battery_stuck}});
+            const bool drifts = fault.kind == FaultKind::odometry_drift;
+            check_keys(
+                item, drifts ? std::set<std::string>{"kind", "at_s", "silent", "x_per_m", "y_per_m"}
+                             : std::set<std::string>{"kind", "at_s", "silent"});
+            fault.at_s = number(item, "at_s");
+            fault.silent = item.value("silent", false);
+            if (drifts)
+                fault.drift_per_m = {number(item, "x_per_m"), number(item, "y_per_m")};
+            scenario.faults.push_back(fault);
+        }
+    }
+    return scenario;
+}
+} // namespace
+
 AppConfig load_config(const std::filesystem::path& path) {
     std::ifstream file(path);
     if (!file)
         throw std::runtime_error("Cannot open configuration: " + path.string());
     const auto input = json::parse(file);
-    check_keys(input, {"server", "dynamics"});
+    check_keys(input, {"server", "dynamics", "scenario"});
     AppConfig config;
     if (input.contains("server")) {
         const auto& server = input.at("server");
@@ -95,6 +159,8 @@ AppConfig load_config(const std::filesystem::path& path) {
             config.dynamics.*(found->second) = value.get<double>();
         }
     }
+    if (input.contains("scenario"))
+        config.scenario = parse_scenario(input.at("scenario"));
     config.validate();
     return config;
 }
@@ -130,6 +196,23 @@ Command parse_command(const json& payload) {
     } else
         check_keys(payload, {"command"});
     return command;
+}
+
+json public_config_json(const AppConfig& config) {
+    json hazards = json::array();
+    for (const auto& hazard : config.scenario.world.hazards)
+        hazards.push_back({{"kind", hazard.kind == HazardKind::rock ? "rock" : "sand"},
+                           {"x_m", hazard.center.x_m},
+                           {"y_m", hazard.center.y_m},
+                           {"radius_m", hazard.radius_m}});
+    return {{"max_velocity_mps", config.dynamics.max_velocity_mps},
+            {"world_limit_m", config.dynamics.world_limit_m},
+            {"arrival_tolerance_m", config.dynamics.arrival_tolerance_m},
+            {"tick_hz", config.tick_hz},
+            {"telemetry_hz", config.telemetry_hz},
+            {"public_demo", config.public_demo},
+            {"signal_delay_s", config.scenario.signal_delay_s},
+            {"hazards", hazards}};
 }
 
 json telemetry_json(const Snapshot& snapshot) {
