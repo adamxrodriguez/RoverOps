@@ -1,5 +1,6 @@
 #pragma once
 
+#include "roverops/world.hpp"
 #include <chrono>
 #include <optional>
 #include <string>
@@ -8,12 +9,16 @@
 
 namespace roverops {
 
-struct Position {
-    double x_m{};
-    double y_m{};
+enum class Mode {
+    idle,
+    navigating,
+    paused,
+    emergency_stopped,
+    returning_home,
+    arrived,
+    depleted,
+    crashed
 };
-
-enum class Mode { idle, navigating, paused, emergency_stopped, returning_home, arrived, depleted };
 enum class CommandType {
     start,
     pause,
@@ -27,7 +32,6 @@ enum class Health { nominal, unavailable };
 
 std::string_view to_string(Mode mode);
 std::string_view to_string(Health health);
-double distance(Position a, Position b);
 
 struct DynamicsConfig {
     double max_velocity_mps{3.0};
@@ -88,7 +92,7 @@ struct CommandResult {
 // A deterministic value object. Synchronization belongs to Simulation, not this model.
 class Rover {
   public:
-    explicit Rover(DynamicsConfig config = {});
+    explicit Rover(DynamicsConfig config = {}, World world = {});
     [[nodiscard]] const RoverState& state() const noexcept { return state_; }
     [[nodiscard]] const GroundTruth& truth() const noexcept { return truth_; }
     [[nodiscard]] CommandResult apply(const Command& command);
@@ -97,6 +101,7 @@ class Rover {
   private:
     void refresh_diagnostics();
     DynamicsConfig config_;
+    World world_;
     RoverState state_;
     GroundTruth truth_;
     Mode resume_mode_{Mode::idle};

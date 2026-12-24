@@ -29,7 +29,7 @@ endif()
 add_library(roverops_json INTERFACE)
 target_include_directories(roverops_json SYSTEM INTERFACE third_party/json)
 
-add_library(roverops_core core/src/rover.cpp)
+add_library(roverops_core core/src/rover.cpp core/src/world.cpp)
 target_include_directories(roverops_core PUBLIC core/include)
 target_link_libraries(roverops_core PUBLIC roverops_options)
 
@@ -43,7 +43,7 @@ target_compile_definitions(roverops PRIVATE CPPHTTPLIB_WEBSOCKET_MAX_PAYLOAD_LEN
 target_link_libraries(roverops PRIVATE roverops_service)
 
 if(BUILD_TESTING)
-  add_executable(roverops_tests tests/rover_tests.cpp tests/service_tests.cpp)
+  add_executable(roverops_tests tests/rover_tests.cpp tests/world_tests.cpp tests/service_tests.cpp)
   target_include_directories(roverops_tests SYSTEM PRIVATE third_party/doctest)
   target_link_libraries(roverops_tests PRIVATE roverops_service)
   add_test(NAME roverops_unit COMMAND roverops_tests)

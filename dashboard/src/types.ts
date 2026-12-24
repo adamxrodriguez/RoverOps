@@ -6,7 +6,8 @@ export type Mode =
   | 'paused'
   | 'emergency_stopped'
   | 'arrived'
-  | 'depleted';
+  | 'depleted'
+  | 'crashed';
 export type Telemetry = {
   type: 'telemetry';
   schema_version: 1;
@@ -73,6 +74,7 @@ export function isTelemetry(value: unknown): value is Telemetry {
       'emergency_stopped',
       'arrived',
       'depleted',
+      'crashed',
     ].includes(String(v.mode)) &&
     strings(v.warnings) &&
     strings(v.errors) &&

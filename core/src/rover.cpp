@@ -4,6 +4,7 @@
 #include <cmath>
 #include <numbers>
 #include <stdexcept>
+#include <utility>
 
 namespace roverops {
 namespace {
@@ -30,6 +31,8 @@ std::string_view to_string(Mode mode) {
         return "arrived";
     case Mode::depleted:
         return "depleted";
+    case Mode::crashed:
+        return "crashed";
     }
     return "unknown";
 }
@@ -37,8 +40,6 @@ std::string_view to_string(Mode mode) {
 std::string_view to_string(Health health) {
     return health == Health::nominal ? "nominal" : "unavailable";
 }
-
-double distance(Position a, Position b) { return std::hypot(a.x_m - b.x_m, a.y_m - b.y_m); }
 
 void DynamicsConfig::validate() const {
     if (!between(max_velocity_mps, 0.1, 20.0) ||
@@ -54,8 +55,9 @@ void DynamicsConfig::validate() const {
     }
 }
 
-Rover::Rover(DynamicsConfig config) : config_(config) {
+Rover::Rover(DynamicsConfig config, World world) : config_(config), world_(std::move(world)) {
     config_.validate();
+    world_.validate();
     state_.target_velocity_mps = config_.initial_target_velocity_mps;
     truth_.battery_percent = config_.initial_battery_percent;
     state_.battery_percent = truth_.battery_percent;
@@ -70,6 +72,9 @@ CommandResult Rover::apply(const Command& command) {
     };
     // An emergency stop is idempotent and must never be rejected by a mode check.
     if (command.type == CommandType::emergency_stop) {
+        // It must not hide a crash either: latching here would let resume "undo" the collision.
+        if (state_.mode == Mode::crashed)
+            return {true, "ok", "Rover has crashed and is already stopped"};
         if (state_.mode != Mode::emergency_stopped)
             before_estop_ = state_.mode;
         state_.mode = Mode::emergency_stopped;
@@ -77,6 +82,8 @@ CommandResult Rover::apply(const Command& command) {
         refresh_diagnostics();
         return {true, "ok", "Emergency stop latched; only resume can release it"};
     }
+    if (state_.mode == Mode::crashed)
+        return reject("Rover has crashed; restart the simulator to try again");
     if (truth_.battery_percent <= 0.0)
         return reject("Battery depleted; restart the simulator to recharge");
 
@@ -164,11 +171,21 @@ void Rover::step(std::chrono::duration<double> elapsed) {
             travelled = state_.velocity_mps * dt;
             const Position moved{travelled * std::cos(state_.heading_rad),
                                  travelled * std::sin(state_.heading_rad)};
+            const auto before = truth_.position;
             truth_.position.x_m += moved.x_m;
             truth_.position.y_m += moved.y_m;
             truth_.distance_m += travelled;
             state_.position.x_m += moved.x_m;
             state_.position.y_m += moved.y_m;
+            // Rocks are hit where the rover really is, not where it thinks it is.
+            for (const auto& hazard : world_.hazards) {
+                if (hazard.kind == HazardKind::rock &&
+                    distance_to_path(before, truth_.position, hazard.center) <=
+                        hazard.radius_m + rover_radius_m) {
+                    state_.velocity_mps = 0.0;
+                    state_.mode = Mode::crashed;
+                }
+            }
         }
     }
     truth_.battery_percent =
@@ -177,8 +194,8 @@ void Rover::step(std::chrono::duration<double> elapsed) {
     state_.battery_percent = truth_.battery_percent;
     if (truth_.battery_percent == 0.0) {
         state_.velocity_mps = 0.0;
-        // Do not silently release a latched E-stop when the battery runs out.
-        if (state_.mode != Mode::emergency_stopped)
+        // Do not silently release a latched E-stop, or hide a crash, when the battery runs out.
+        if (state_.mode != Mode::emergency_stopped && state_.mode != Mode::crashed)
             state_.mode = Mode::depleted;
     }
     refresh_diagnostics();
@@ -191,6 +208,8 @@ void Rover::refresh_diagnostics() {
         state_.warnings.emplace_back("Low battery");
     if (truth_.battery_percent <= 0.0)
         state_.errors.emplace_back("Battery depleted; motion disabled");
+    if (state_.mode == Mode::crashed)
+        state_.errors.emplace_back("Crashed into a rock; motion disabled");
     if (state_.mode == Mode::emergency_stopped)
         state_.warnings.emplace_back("Emergency stop latched");
     if (state_.mode == Mode::paused)
