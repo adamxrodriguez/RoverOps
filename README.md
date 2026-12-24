@@ -267,6 +267,12 @@ zero. Startup has no active waypoint or mission.
 a drifting position sensor, and a 4 second signal delay each way. A straight line to
 `(40, 22)` ends in a crash. A test proves a careful route gets there and back.
 
+![The rover threads the rocks to the goal, then crashes on the way home](docs/media/roverops-hard-mode.gif)
+
+*Real simulator, 7x speed. The rover picks its way to the goal, stopping once to
+localize. Then "Return home" drives a straight line. When it crashes, the map shows
+about 2 m of clearance, because the map shows where the rover thinks it is.*
+
 These go in an optional `scenario` section. Leave it out for the empty Phase 1 world.
 
 | Setting | Meaning |
