@@ -57,8 +57,9 @@ void DynamicsConfig::validate() const {
 Rover::Rover(DynamicsConfig config) : config_(config) {
     config_.validate();
     state_.target_velocity_mps = config_.initial_target_velocity_mps;
-    state_.battery_percent = config_.initial_battery_percent;
-    if (state_.battery_percent == 0.0)
+    truth_.battery_percent = config_.initial_battery_percent;
+    state_.battery_percent = truth_.battery_percent;
+    if (truth_.battery_percent == 0.0)
         state_.mode = Mode::depleted;
     refresh_diagnostics();
 }
@@ -76,7 +77,7 @@ CommandResult Rover::apply(const Command& command) {
         refresh_diagnostics();
         return {true, "ok", "Emergency stop latched; only resume can release it"};
     }
-    if (state_.battery_percent <= 0.0)
+    if (truth_.battery_percent <= 0.0)
         return reject("Battery depleted; restart the simulator to recharge");
 
     switch (command.type) {
@@ -161,14 +162,20 @@ void Rover::step(std::chrono::duration<double> elapsed) {
                 std::clamp(requested - state_.velocity_mps, -config_.acceleration_mps2 * dt,
                            config_.acceleration_mps2 * dt);
             travelled = state_.velocity_mps * dt;
-            state_.position.x_m += travelled * std::cos(state_.heading_rad);
-            state_.position.y_m += travelled * std::sin(state_.heading_rad);
+            const Position moved{travelled * std::cos(state_.heading_rad),
+                                 travelled * std::sin(state_.heading_rad)};
+            truth_.position.x_m += moved.x_m;
+            truth_.position.y_m += moved.y_m;
+            truth_.distance_m += travelled;
+            state_.position.x_m += moved.x_m;
+            state_.position.y_m += moved.y_m;
         }
     }
-    state_.battery_percent =
-        std::max(0.0, state_.battery_percent - config_.idle_drain_percent_per_s * dt -
+    truth_.battery_percent =
+        std::max(0.0, truth_.battery_percent - config_.idle_drain_percent_per_s * dt -
                           config_.motion_drain_percent_per_m * travelled);
-    if (state_.battery_percent == 0.0) {
+    state_.battery_percent = truth_.battery_percent;
+    if (truth_.battery_percent == 0.0) {
         state_.velocity_mps = 0.0;
         // Do not silently release a latched E-stop when the battery runs out.
         if (state_.mode != Mode::emergency_stopped)
@@ -182,7 +189,7 @@ void Rover::refresh_diagnostics() {
     state_.errors.clear();
     if (state_.battery_percent <= config_.low_battery_percent)
         state_.warnings.emplace_back("Low battery");
-    if (state_.battery_percent <= 0.0)
+    if (truth_.battery_percent <= 0.0)
         state_.errors.emplace_back("Battery depleted; motion disabled");
     if (state_.mode == Mode::emergency_stopped)
         state_.warnings.emplace_back("Emergency stop latched");

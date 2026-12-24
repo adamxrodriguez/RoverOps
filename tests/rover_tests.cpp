@@ -157,6 +157,18 @@ TEST_CASE("battery drain produces warnings and prevents motion when depleted") {
     CHECK_FALSE(rover.apply({CommandType::resume}).ok);
 }
 
+TEST_CASE("without faults, belief matches truth on every step") {
+    Rover rover;
+    mission(rover, {-6, 7});
+    for (int i = 0; i < 700; ++i) {
+        rover.step(20ms);
+        CHECK(distance(rover.state().position, rover.truth().position) == 0);
+        CHECK(rover.state().battery_percent == rover.truth().battery_percent);
+    }
+    CHECK(rover.state().mode == Mode::arrived);
+    CHECK(rover.truth().distance_m >= distance({}, rover.truth().position));
+}
+
 TEST_CASE("configuration rejects invalid physical parameters") {
     DynamicsConfig config;
     config.acceleration_mps2 = 0;

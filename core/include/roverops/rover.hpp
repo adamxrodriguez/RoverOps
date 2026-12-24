@@ -50,6 +50,7 @@ struct SensorStatus {
     std::string source{"simulated"};
 };
 
+// What the rover believes and reports. Without sensor faults it matches GroundTruth.
 struct RoverState {
     Position position;
     Position home;
@@ -63,6 +64,13 @@ struct RoverState {
     std::vector<SensorStatus> sensors{{"odometry"}, {"imu"}, {"battery"}};
     std::vector<std::string> warnings;
     std::vector<std::string> errors;
+};
+
+// What is really happening. Never send this to an operator or pilot.
+struct GroundTruth {
+    Position position;
+    double battery_percent{100.0};
+    double distance_m{};
 };
 
 struct Command {
@@ -82,6 +90,7 @@ class Rover {
   public:
     explicit Rover(DynamicsConfig config = {});
     [[nodiscard]] const RoverState& state() const noexcept { return state_; }
+    [[nodiscard]] const GroundTruth& truth() const noexcept { return truth_; }
     [[nodiscard]] CommandResult apply(const Command& command);
     void step(std::chrono::duration<double> elapsed);
 
@@ -89,6 +98,7 @@ class Rover {
     void refresh_diagnostics();
     DynamicsConfig config_;
     RoverState state_;
+    GroundTruth truth_;
     Mode resume_mode_{Mode::idle};
     Mode before_estop_{Mode::idle};
 };

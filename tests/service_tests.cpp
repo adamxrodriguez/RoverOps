@@ -1,6 +1,8 @@
 #include "roverops/protocol.hpp"
 #include <atomic>
 #include <doctest.h>
+#include <set>
+#include <string>
 #include <thread>
 
 using namespace roverops;
@@ -38,6 +40,34 @@ TEST_CASE("telemetry has versioned SI-unit fields and explicit sensor provenance
     CHECK(state.at("mode") == "idle");
     CHECK(state.at("timestamp_unix_ms").get<std::int64_t>() > 0);
     CHECK(state.at("sensors").at(0).at("source") == "simulated");
+}
+
+TEST_CASE("telemetry exposes only reviewed fields, so ground truth cannot leak by accident") {
+    Simulation simulation;
+    const auto state = telemetry_json(simulation.snapshot());
+    const std::set<std::string> reviewed{"type",
+                                         "schema_version",
+                                         "sequence",
+                                         "timestamp_unix_ms",
+                                         "timing_overruns",
+                                         "simulation_time_s",
+                                         "position",
+                                         "home",
+                                         "heading_rad",
+                                         "velocity_mps",
+                                         "target_velocity_mps",
+                                         "battery_percent",
+                                         "mode",
+                                         "waypoint",
+                                         "sensors",
+                                         "warnings",
+                                         "errors"};
+    std::set<std::string> sent;
+    for (const auto& [key, value] : state.items()) {
+        (void)value;
+        sent.insert(key);
+    }
+    CHECK(sent == reviewed);
 }
 
 TEST_CASE("public deployment requires explicit mode and exact origins") {
