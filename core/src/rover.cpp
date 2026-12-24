@@ -145,6 +145,7 @@ void Rover::step(std::chrono::duration<double> elapsed) {
         throw std::invalid_argument("Simulation step must be in (0, 0.1] seconds");
     state_.simulation_time_s += dt;
     double travelled = 0.0;
+    const bool sand = world_.in_sand(truth_.position);
     if (active(state_.mode) && state_.waypoint) {
         const auto goal = *state_.waypoint;
         const double remaining = distance(state_.position, goal);
@@ -164,7 +165,8 @@ void Rover::step(std::chrono::duration<double> elapsed) {
                 std::sqrt(2.0 * config_.acceleration_mps2 *
                           std::max(0.0, remaining - config_.arrival_tolerance_m / 2.0));
             const double requested =
-                std::min(state_.target_velocity_mps * alignment, braking_speed);
+                std::min(state_.target_velocity_mps * alignment * (sand ? sand_speed_factor : 1.0),
+                         braking_speed);
             state_.velocity_mps +=
                 std::clamp(requested - state_.velocity_mps, -config_.acceleration_mps2 * dt,
                            config_.acceleration_mps2 * dt);
@@ -188,9 +190,9 @@ void Rover::step(std::chrono::duration<double> elapsed) {
             }
         }
     }
-    truth_.battery_percent =
-        std::max(0.0, truth_.battery_percent - config_.idle_drain_percent_per_s * dt -
-                          config_.motion_drain_percent_per_m * travelled);
+    truth_.battery_percent = std::max(
+        0.0, truth_.battery_percent - config_.idle_drain_percent_per_s * dt -
+                 config_.motion_drain_percent_per_m * travelled * (sand ? sand_drain_factor : 1.0));
     state_.battery_percent = truth_.battery_percent;
     if (truth_.battery_percent == 0.0) {
         state_.velocity_mps = 0.0;

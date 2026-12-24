@@ -19,6 +19,13 @@ double distance_to_path(Position a, Position b, Position point) {
     return distance({a.x_m + along * dx, a.y_m + along * dy}, point);
 }
 
+bool World::in_sand(Position position) const {
+    return std::any_of(hazards.begin(), hazards.end(), [&](const Hazard& hazard) {
+        return hazard.kind == HazardKind::sand &&
+               distance(position, hazard.center) <= hazard.radius_m;
+    });
+}
+
 void World::validate() const {
     if (hazards.size() > 200)
         throw std::invalid_argument("A world can hold at most 200 hazards");

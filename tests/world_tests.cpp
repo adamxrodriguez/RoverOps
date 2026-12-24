@@ -64,6 +64,34 @@ TEST_CASE("a fast rover cannot jump over a small rock between steps") {
     }
 }
 
+TEST_CASE("sand slows the rover and costs four times the motion battery") {
+    DynamicsConfig config;
+    config.idle_drain_percent_per_s = 0;
+    config.motion_drain_percent_per_m = 0.2;
+    Rover clear(config);
+    drive(clear, {50, 0});
+    Rover sandy(config, {{{HazardKind::sand, {25, 0}, 40}}});
+    drive(sandy, {50, 0});
+    REQUIRE(clear.state().mode == Mode::arrived);
+    REQUIRE(sandy.state().mode == Mode::arrived);
+    const auto used = [](const Rover& rover) { return 100.0 - rover.truth().battery_percent; };
+    CHECK(used(sandy) / used(clear) == doctest::Approx(sand_drain_factor).epsilon(0.02));
+    CHECK(sandy.state().simulation_time_s > 1.8 * clear.state().simulation_time_s);
+}
+
+TEST_CASE("sand only matters while the rover is in it, and overlapping patches do not stack") {
+    const World one{{{HazardKind::sand, {25, 0}, 5}}};
+    const World two{{{HazardKind::sand, {25, 0}, 5}, {HazardKind::sand, {25, 0}, 5}}};
+    CHECK(one.in_sand({21, 0}));
+    CHECK_FALSE(one.in_sand({19, 0}));
+    Rover a({}, one);
+    Rover b({}, two);
+    drive(a, {50, 0});
+    drive(b, {50, 0});
+    CHECK(a.truth().battery_percent == b.truth().battery_percent);
+    CHECK(a.state().simulation_time_s == b.state().simulation_time_s);
+}
+
 TEST_CASE("worlds reject impossible hazards") {
     CHECK_THROWS_AS(Rover({}, rock({1, 0}, 2)), std::invalid_argument);
     CHECK_THROWS_AS(Rover({}, rock({50, 0}, 0)), std::invalid_argument);
