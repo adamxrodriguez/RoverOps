@@ -17,6 +17,24 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build and test C++20 with warnings as errors
         run: ./scripts/build.sh
+  missions:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check that the held-out missions are untouched
+        run: sha256sum --check --quiet SHA256SUMS
+        working-directory: missions/heldout
+      - name: Build and test C++
+        run: ./scripts/build.sh
+      - name: Test the pilots and generator
+        run: |
+          pip install pytest==9.1.1
+          python -m pytest eval
+      - name: Replay every baseline and compare with the README
+        run: python eval score --check
   integration:
     runs-on: ubuntu-24.04
     steps:

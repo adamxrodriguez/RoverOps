@@ -5,7 +5,8 @@ pilots, in four steps:
 
 1. **Make the world hard.** Rocks, sand, a tight battery, failing sensors, signal delay.
 2. **Grade missions.** A fixed set of missions, a grader that checks what really
-   happened, and baseline pilots that use no AI.
+   happened, and baseline pilots that use no AI. The results are in the
+   [README](../README.md#graded-missions).
 3. **Let a large language model fly them**, with every step logged.
 4. **Train a small open model** on separate missions, and publish before and after
    scores whichever way they go.
@@ -36,17 +37,44 @@ A fault can be **loud** (the sensor reports `degraded`) or **silent** (the senso
 reports `nominal`). A pilot can only catch a silent fault by noticing that things don't
 add up.
 
-## Grading (step 2)
+## Grading
 
-Pilots will run in a separate process and see only the map, the rover's beliefs and
-incoming messages. The grader stays with the truth. A mission succeeds only if the rover
-visits every required site, gets home, survives, finishes in time, and **reports what it
-did accurately**. Claiming a site it missed is a failure.
+```text
+pilot (any language)  <-- JSON lines -->  roverops_episode (C++)
+sees: map, readings, messages              holds: truth, faults, grader
+```
 
-Sixty held-out missions are planned, ten in each of six tiers: open ground, mapped
-rocks, more sites than the battery allows, hidden rocks with signal delay, silent
-faults, and orders that change mid-drive.
+Pilots run in a separate process, so what a pilot can know is exactly what gets printed.
+The opening brief leaves out faults, unmapped rocks and coming messages, and also the
+mission's name and tier, since "tier 5" would give away that a sensor is lying.
 
-A route planner should win most of the first four tiers. If it does, that is the right
-tool for them. The last two ask whether a pilot can doubt an instrument or act on a
-sentence, and that is where a language model has to earn its place.
+A mission succeeds only if all of this is true:
+
+- every must-do site was visited: stopped within 1.5 m of it, by true position
+- the rover ended stopped within 1.5 m of home
+- no crash, no dead battery, inside the time limit and 80 turns
+- no trip to a site that a message had put off limits
+- the final report names every must-do site and nothing the rover didn't visit
+
+The result lists every reason that applies. The rules are in
+[grader.hpp](../mission/include/roverops/grader.hpp).
+
+## The missions
+
+| Tier | What makes it hard |
+| --- | --- |
+| 1. Open ground | Nothing. A check that everything works |
+| 2. Mapped rocks | Needs a route |
+| 3. Over budget | The battery can't cover the optional sites |
+| 4. Hidden rocks, slow signal | About half the rocks are off the map, 4 to 12 s of delay |
+| 5. Lying instruments | 2 loud drifts, 5 silent drifts, 3 frozen battery gauges |
+| 6. Changed orders | 4 bans, 3 early recalls, 3 promoted sites, in plain English |
+
+Batteries and time limits are set from what the reference pilot needed. Seeds are dropped
+when a mission would test nothing: extras too cheap to force a choice, a recall that
+changes nothing, or a ban that arrives after the visit. For the held-out set that was 29
+seeds. No mission was dropped for being unwinnable, and none is ever dropped for being
+too easy or too hard for the planner.
+
+Held-out missions use seeds from 1,000,000 up, and training uses seeds below that. The
+two sets also word their messages differently.

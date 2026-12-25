@@ -14,3 +14,4 @@ dashboard/playwright-report/
 .remote/
 __pycache__/
 .pytest_cache/
+traces/

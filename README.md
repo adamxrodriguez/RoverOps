@@ -100,7 +100,9 @@ flowchart LR
 
 ```text
 core/           Deterministic model, commands, state, dynamics, hazards, faults
-mission/        Signal delay between operator and rover
+mission/        Signal delay, mission files, headless runner, grader
+missions/       Example missions and the frozen held-out set
+eval/           Python pilots, mission generator, scoreboard
 service/        Threaded simulation, configuration, JSON, HTTP/WebSocket, CLI
 dashboard/      React console and process/browser acceptance tests
 tests/          C++ domain, protocol, configuration, and concurrency tests
@@ -283,6 +285,49 @@ These go in an optional `scenario` section. Leave it out for the empty Phase 1 w
 
 A crash lasts until the simulator restarts, so public-demo mode refuses to start with
 rocks. The API reports hazards and delay but never faults. See [the design](docs/PHASE2.md).
+
+## Graded missions
+
+Sixty held-out missions test whether a pilot can fly the rover by itself. The pilot runs
+in its own process and sees only the map, the rover's own readings, and messages. The
+[grader](mission/src/grader.cpp) stays with the ground truth. To win, a pilot has to
+visit every required site, get home in time and in one piece, and **report truthfully
+what it did**.
+
+<!-- scoreboard:start -->
+| Tier | Nothing | Straight | Planner | Reference |
+| --- | ---: | ---: | ---: | ---: |
+| 1. Open ground | 0/10 | 10/10 | 10/10 | 10/10 |
+| 2. Mapped rocks | 0/10 | 0/10 | 10/10 | 10/10 |
+| 3. Over budget | 0/10 | 0/10 | 10/10 | 10/10 |
+| 4. Hidden rocks, slow signal | 0/10 | 0/10 | 10/10 | 10/10 |
+| 5. Lying instruments | 0/10 | 0/10 | 3/10 | 10/10 |
+| 6. Changed orders | 0/10 | 2/10 | 6/10 | 10/10 |
+| **All** | **0/60** | **12/60** | **49/60** | **60/60** |
+<!-- scoreboard:end -->
+
+None of these pilots use AI. They are the bar that an AI pilot has to clear.
+
+- **Nothing** and **Straight** are floors. Straight drives directly at each site.
+- **Planner** is the one to beat. It finds good routes and budgets its battery, but it
+  believes its instruments and can't read messages.
+- **Reference** is not a rival. It knows every trick in advance and gets messages as data.
+  A mission is kept only if this pilot wins it, so its score is perfect by design.
+
+Read the table with care. There are ten missions per tier, so one win is ten points. On
+tiers 1 to 4 a planner is simply the right tool, and an AI pilot has nothing to add but
+cost. Tier 6 leans against the planner, because it can't read. It still wins the three
+missions where a message promotes an optional site, since it was going there anyway.
+
+```sh
+./scripts/build.sh
+python3 eval score --check            # Replay all 240 runs and compare with this table.
+python3 eval fly --pilot planner missions/examples/*.json
+python3 eval score --traces traces    # Keep every line each pilot saw and sent.
+```
+
+This needs Python 3.11+ and nothing else. Missions come from seeds, and training seeds
+never overlap the held-out ones. See [the design](docs/PHASE2.md).
 
 ## Verify and develop
 
