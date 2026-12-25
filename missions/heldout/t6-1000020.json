@@ -1,0 +1,163 @@
+{
+  "id": "t6-1000020",
+  "tier": 6,
+  "world_limit_m": 100,
+  "battery_percent": 50,
+  "time_limit_s": 290,
+  "signal_delay_s": 0,
+  "sites": [
+    {
+      "id": "A",
+      "x_m": 29.1,
+      "y_m": 34.8,
+      "must": true
+    },
+    {
+      "id": "B",
+      "x_m": -21.8,
+      "y_m": 3.3,
+      "must": true
+    },
+    {
+      "id": "C",
+      "x_m": 39.9,
+      "y_m": 28.1,
+      "must": true
+    },
+    {
+      "id": "D",
+      "x_m": 40.6,
+      "y_m": 2.4,
+      "must": false
+    }
+  ],
+  "hazards": [
+    {
+      "kind": "rock",
+      "x_m": 19.2,
+      "y_m": 24.1,
+      "radius_m": 2.15,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 24.3,
+      "y_m": -23.9,
+      "radius_m": 3.01,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -26.3,
+      "y_m": -16.0,
+      "radius_m": 2.31,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 24.5,
+      "y_m": 44.1,
+      "radius_m": 3.62,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 13.5,
+      "y_m": -20.7,
+      "radius_m": 3.44,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -4.8,
+      "y_m": -25.9,
+      "radius_m": 4.7,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 36.2,
+      "y_m": 14.4,
+      "radius_m": 4.33,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -9.5,
+      "y_m": 15.0,
+      "radius_m": 2.16,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -30.3,
+      "y_m": 33.3,
+      "radius_m": 5.34,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 41.6,
+      "y_m": -31.5,
+      "radius_m": 2.75,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 28.7,
+      "y_m": -43.8,
+      "radius_m": 3.88,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -17.6,
+      "y_m": -40.9,
+      "radius_m": 4.64,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -42.5,
+      "y_m": 16.4,
+      "radius_m": 2.24,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -42.9,
+      "y_m": -27.9,
+      "radius_m": 4.69,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 2.0,
+      "y_m": -13.0,
+      "radius_m": 2.1,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -8.4,
+      "y_m": 36.3,
+      "radius_m": 2.03,
+      "mapped": true
+    }
+  ],
+  "faults": [],
+  "updates": [
+    {
+      "at_s": 20,
+      "text": "Good news, D got funded. Treat it like the other required stops.",
+      "effect": {
+        "must": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      }
+    }
+  ]
+}

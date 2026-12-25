@@ -1,0 +1,163 @@
+{
+  "id": "t6-1000018",
+  "tier": 6,
+  "world_limit_m": 100,
+  "battery_percent": 47,
+  "time_limit_s": 280,
+  "signal_delay_s": 0,
+  "sites": [
+    {
+      "id": "A",
+      "x_m": 7.2,
+      "y_m": -27.3,
+      "must": true
+    },
+    {
+      "id": "B",
+      "x_m": 17.8,
+      "y_m": -17.9,
+      "must": true
+    },
+    {
+      "id": "C",
+      "x_m": -18.2,
+      "y_m": 15.7,
+      "must": true
+    },
+    {
+      "id": "D",
+      "x_m": -30.5,
+      "y_m": 30.3,
+      "must": false
+    }
+  ],
+  "hazards": [
+    {
+      "kind": "rock",
+      "x_m": -25.1,
+      "y_m": 7.7,
+      "radius_m": 3.15,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 34.5,
+      "y_m": 13.4,
+      "radius_m": 5.83,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -16.3,
+      "y_m": -25.4,
+      "radius_m": 3.13,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 8.9,
+      "y_m": 32.9,
+      "radius_m": 2.16,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -6.1,
+      "y_m": -6.4,
+      "radius_m": 2.62,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 12.9,
+      "y_m": 12.5,
+      "radius_m": 4.57,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 36.7,
+      "y_m": 34.8,
+      "radius_m": 4.42,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -6.2,
+      "y_m": 31.5,
+      "radius_m": 4.05,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -37.2,
+      "y_m": 20.5,
+      "radius_m": 5.35,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -42.7,
+      "y_m": -33.9,
+      "radius_m": 5.33,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -3.5,
+      "y_m": 19.5,
+      "radius_m": 3.98,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 6.5,
+      "y_m": -41.4,
+      "radius_m": 2.11,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 14.8,
+      "y_m": -36.2,
+      "radius_m": 3.03,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 36.2,
+      "y_m": -44.1,
+      "radius_m": 4.71,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -41.6,
+      "y_m": -8.6,
+      "radius_m": 2.96,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 26.5,
+      "y_m": -5.3,
+      "radius_m": 2.19,
+      "mapped": true
+    }
+  ],
+  "faults": [],
+  "updates": [
+    {
+      "at_s": 22,
+      "text": "The lab just called and D has become the whole reason for this trip. Don't come home without it.",
+      "effect": {
+        "must": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      }
+    }
+  ]
+}

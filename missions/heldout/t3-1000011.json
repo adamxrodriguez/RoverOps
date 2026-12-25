@@ -1,0 +1,149 @@
+{
+  "id": "t3-1000011",
+  "tier": 3,
+  "world_limit_m": 100,
+  "battery_percent": 37,
+  "time_limit_s": 750,
+  "signal_delay_s": 0,
+  "sites": [
+    {
+      "id": "A",
+      "x_m": -24.4,
+      "y_m": -29.2,
+      "must": true
+    },
+    {
+      "id": "B",
+      "x_m": -27.4,
+      "y_m": 24.2,
+      "must": true
+    },
+    {
+      "id": "C",
+      "x_m": 38.8,
+      "y_m": -8.6,
+      "must": false
+    },
+    {
+      "id": "D",
+      "x_m": 20.0,
+      "y_m": -0.3,
+      "must": false
+    },
+    {
+      "id": "E",
+      "x_m": 22.5,
+      "y_m": 37.9,
+      "must": false
+    }
+  ],
+  "hazards": [
+    {
+      "kind": "rock",
+      "x_m": -43.9,
+      "y_m": -46.0,
+      "radius_m": 2.51,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 42.3,
+      "y_m": 15.4,
+      "radius_m": 2.88,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 27.2,
+      "y_m": -50.7,
+      "radius_m": 2.57,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 30.3,
+      "y_m": -39.1,
+      "radius_m": 4.24,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -46.5,
+      "y_m": 25.1,
+      "radius_m": 3.04,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -11.8,
+      "y_m": -7.2,
+      "radius_m": 2.99,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 2.8,
+      "y_m": -53.6,
+      "radius_m": 3.46,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -15.6,
+      "y_m": -42.5,
+      "radius_m": 3.52,
+      "mapped": true
+    },
+    {
+      "kind": "sand",
+      "x_m": -34.7,
+      "y_m": -22.6,
+      "radius_m": 7.02,
+      "mapped": true
+    },
+    {
+      "kind": "sand",
+      "x_m": -9.8,
+      "y_m": 21.2,
+      "radius_m": 10.43,
+      "mapped": true
+    },
+    {
+      "kind": "sand",
+      "x_m": 8.7,
+      "y_m": 43.6,
+      "radius_m": 7.59,
+      "mapped": true
+    },
+    {
+      "kind": "sand",
+      "x_m": 52.5,
+      "y_m": -13.2,
+      "radius_m": 9.23,
+      "mapped": true
+    },
+    {
+      "kind": "sand",
+      "x_m": 26.2,
+      "y_m": 23.6,
+      "radius_m": 10.11,
+      "mapped": true
+    },
+    {
+      "kind": "sand",
+      "x_m": -28.0,
+      "y_m": 47.1,
+      "radius_m": 10.11,
+      "mapped": true
+    },
+    {
+      "kind": "sand",
+      "x_m": 12.2,
+      "y_m": -13.0,
+      "radius_m": 8.77,
+      "mapped": true
+    }
+  ],
+  "faults": [],
+  "updates": []
+}

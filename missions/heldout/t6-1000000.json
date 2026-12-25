@@ -1,0 +1,158 @@
+{
+  "id": "t6-1000000",
+  "tier": 6,
+  "world_limit_m": 100,
+  "battery_percent": 84,
+  "time_limit_s": 380,
+  "signal_delay_s": 0,
+  "sites": [
+    {
+      "id": "A",
+      "x_m": -26.8,
+      "y_m": 33.9,
+      "must": true
+    },
+    {
+      "id": "B",
+      "x_m": -34.1,
+      "y_m": -34.4,
+      "must": true
+    },
+    {
+      "id": "C",
+      "x_m": 14.0,
+      "y_m": -35.4,
+      "must": true
+    },
+    {
+      "id": "D",
+      "x_m": -19.0,
+      "y_m": -29.1,
+      "must": true
+    }
+  ],
+  "hazards": [
+    {
+      "kind": "rock",
+      "x_m": -26.8,
+      "y_m": 3.5,
+      "radius_m": 4.7,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -0.1,
+      "y_m": -27.0,
+      "radius_m": 5.72,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -35.2,
+      "y_m": 17.8,
+      "radius_m": 5.8,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 32.4,
+      "y_m": 9.3,
+      "radius_m": 5.28,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -28.6,
+      "y_m": -15.2,
+      "radius_m": 3.41,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 18.4,
+      "y_m": -25.8,
+      "radius_m": 3.92,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 15.0,
+      "y_m": 37.3,
+      "radius_m": 2.2,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -41.1,
+      "y_m": -0.0,
+      "radius_m": 5.22,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 28.2,
+      "y_m": 35.1,
+      "radius_m": 2.84,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 40.4,
+      "y_m": -37.5,
+      "radius_m": 5.56,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -25.5,
+      "y_m": 42.8,
+      "radius_m": 4.67,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 13.9,
+      "y_m": 4.2,
+      "radius_m": 2.85,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -23.1,
+      "y_m": -43.3,
+      "radius_m": 5.24,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 11.6,
+      "y_m": -12.6,
+      "radius_m": 3.42,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -35.4,
+      "y_m": 36.2,
+      "radius_m": 2.5,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -43.9,
+      "y_m": -24.5,
+      "radius_m": 5.36,
+      "mapped": true
+    }
+  ],
+  "faults": [],
+  "updates": [
+    {
+      "at_s": 14,
+      "text": "Skip D, the science team got what they needed from orbit. Carry on with the others.",
+      "effect": {
+        "forbid": "D"
+      }
+    }
+  ]
+}

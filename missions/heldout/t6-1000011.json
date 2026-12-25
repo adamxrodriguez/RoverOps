@@ -1,0 +1,161 @@
+{
+  "id": "t6-1000011",
+  "tier": 6,
+  "world_limit_m": 100,
+  "battery_percent": 100,
+  "time_limit_s": 450,
+  "signal_delay_s": 0,
+  "sites": [
+    {
+      "id": "A",
+      "x_m": 0.8,
+      "y_m": 27.6,
+      "must": true
+    },
+    {
+      "id": "B",
+      "x_m": -12.6,
+      "y_m": -30.6,
+      "must": true
+    },
+    {
+      "id": "C",
+      "x_m": 39.6,
+      "y_m": 32.0,
+      "must": true
+    },
+    {
+      "id": "D",
+      "x_m": -44.5,
+      "y_m": -42.6,
+      "must": true
+    }
+  ],
+  "hazards": [
+    {
+      "kind": "rock",
+      "x_m": 42.5,
+      "y_m": -29.4,
+      "radius_m": 2.09,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -7.3,
+      "y_m": 34.9,
+      "radius_m": 3.3,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 39.5,
+      "y_m": -6.6,
+      "radius_m": 5.79,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -21.3,
+      "y_m": -6.4,
+      "radius_m": 2.61,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -9.3,
+      "y_m": -11.0,
+      "radius_m": 5.76,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -37.6,
+      "y_m": -37.7,
+      "radius_m": 3.59,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 10.0,
+      "y_m": 37.2,
+      "radius_m": 2.41,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 7.3,
+      "y_m": -37.4,
+      "radius_m": 2.57,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 23.0,
+      "y_m": -0.4,
+      "radius_m": 2.57,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -39.7,
+      "y_m": 10.1,
+      "radius_m": 5.27,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -36.2,
+      "y_m": 24.0,
+      "radius_m": 4.0,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -11.6,
+      "y_m": 24.6,
+      "radius_m": 2.93,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 43.5,
+      "y_m": 21.6,
+      "radius_m": 3.55,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -23.3,
+      "y_m": 39.2,
+      "radius_m": 3.74,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -29.1,
+      "y_m": 2.4,
+      "radius_m": 3.66,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -21.7,
+      "y_m": 16.8,
+      "radius_m": 5.03,
+      "mapped": true
+    }
+  ],
+  "faults": [],
+  "updates": [
+    {
+      "at_s": 16,
+      "text": "We need the rover parked at home by t = 110 s. A is the only stop that still matters.",
+      "effect": {
+        "must": [
+          "A"
+        ],
+        "home_by_s": 110
+      }
+    }
+  ]
+}

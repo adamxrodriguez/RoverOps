@@ -1,0 +1,161 @@
+{
+  "id": "t6-1000017",
+  "tier": 6,
+  "world_limit_m": 100,
+  "battery_percent": 95,
+  "time_limit_s": 590,
+  "signal_delay_s": 0,
+  "sites": [
+    {
+      "id": "A",
+      "x_m": 37.9,
+      "y_m": 25.9,
+      "must": true
+    },
+    {
+      "id": "B",
+      "x_m": -33.6,
+      "y_m": -42.7,
+      "must": true
+    },
+    {
+      "id": "C",
+      "x_m": 26.1,
+      "y_m": 5.0,
+      "must": true
+    },
+    {
+      "id": "D",
+      "x_m": 39.4,
+      "y_m": -15.6,
+      "must": true
+    }
+  ],
+  "hazards": [
+    {
+      "kind": "rock",
+      "x_m": 12.9,
+      "y_m": -18.7,
+      "radius_m": 3.12,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -19.2,
+      "y_m": -9.1,
+      "radius_m": 3.64,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -16.5,
+      "y_m": 27.0,
+      "radius_m": 4.22,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -17.3,
+      "y_m": 45.0,
+      "radius_m": 2.72,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -5.6,
+      "y_m": -7.3,
+      "radius_m": 2.59,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 19.8,
+      "y_m": 39.1,
+      "radius_m": 4.36,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -6.3,
+      "y_m": -20.7,
+      "radius_m": 4.15,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 44.7,
+      "y_m": -21.9,
+      "radius_m": 3.94,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -0.9,
+      "y_m": 29.8,
+      "radius_m": 2.58,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 29.0,
+      "y_m": -11.8,
+      "radius_m": 3.87,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -20.5,
+      "y_m": 9.6,
+      "radius_m": 2.25,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -31.4,
+      "y_m": 21.5,
+      "radius_m": 4.27,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -36.3,
+      "y_m": -23.1,
+      "radius_m": 4.56,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 38.9,
+      "y_m": -41.0,
+      "radius_m": 5.33,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -44.9,
+      "y_m": 32.9,
+      "radius_m": 3.29,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 6.0,
+      "y_m": -37.4,
+      "radius_m": 5.94,
+      "mapped": true
+    }
+  ],
+  "faults": [],
+  "updates": [
+    {
+      "at_s": 21,
+      "text": "Dust storm on the way. Get D if you haven't already, forget the others, and be back home before t = 150 s.",
+      "effect": {
+        "must": [
+          "D"
+        ],
+        "home_by_s": 150
+      }
+    }
+  ]
+}

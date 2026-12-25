@@ -1,0 +1,31 @@
+{
+  "id": "t1-1000004",
+  "tier": 1,
+  "world_limit_m": 100,
+  "battery_percent": 56,
+  "time_limit_s": 490,
+  "signal_delay_s": 0,
+  "sites": [
+    {
+      "id": "A",
+      "x_m": -44.7,
+      "y_m": 5.9,
+      "must": true
+    },
+    {
+      "id": "B",
+      "x_m": -35.1,
+      "y_m": 37.1,
+      "must": true
+    },
+    {
+      "id": "C",
+      "x_m": -25.0,
+      "y_m": 10.5,
+      "must": true
+    }
+  ],
+  "hazards": [],
+  "faults": [],
+  "updates": []
+}

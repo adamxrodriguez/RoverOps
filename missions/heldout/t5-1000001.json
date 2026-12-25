@@ -1,0 +1,158 @@
+{
+  "id": "t5-1000001",
+  "tier": 5,
+  "world_limit_m": 100,
+  "battery_percent": 91,
+  "time_limit_s": 2170,
+  "signal_delay_s": 0,
+  "sites": [
+    {
+      "id": "A",
+      "x_m": 34.1,
+      "y_m": -23.5,
+      "must": true
+    },
+    {
+      "id": "B",
+      "x_m": -8.5,
+      "y_m": 14.4,
+      "must": true
+    },
+    {
+      "id": "C",
+      "x_m": 42.7,
+      "y_m": -0.5,
+      "must": true
+    },
+    {
+      "id": "D",
+      "x_m": -10.4,
+      "y_m": -42.6,
+      "must": true
+    }
+  ],
+  "hazards": [
+    {
+      "kind": "rock",
+      "x_m": -0.9,
+      "y_m": -31.9,
+      "radius_m": 2.25,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -19.2,
+      "y_m": 44.3,
+      "radius_m": 2.11,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 8.6,
+      "y_m": 44.2,
+      "radius_m": 2.69,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 14.8,
+      "y_m": -32.4,
+      "radius_m": 3.28,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -20.1,
+      "y_m": -4.9,
+      "radius_m": 3.44,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -28.6,
+      "y_m": 34.3,
+      "radius_m": 4.22,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 4.6,
+      "y_m": 22.0,
+      "radius_m": 3.48,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 41.3,
+      "y_m": -44.7,
+      "radius_m": 3.74,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 28.2,
+      "y_m": 13.5,
+      "radius_m": 3.7,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -34.8,
+      "y_m": -12.8,
+      "radius_m": 3.72,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -16.1,
+      "y_m": 14.1,
+      "radius_m": 4.56,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 18.2,
+      "y_m": 30.4,
+      "radius_m": 2.24,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -14.5,
+      "y_m": 28.5,
+      "radius_m": 3.7,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -33.7,
+      "y_m": -43.3,
+      "radius_m": 2.47,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": -39.9,
+      "y_m": 30.1,
+      "radius_m": 3.66,
+      "mapped": true
+    },
+    {
+      "kind": "rock",
+      "x_m": 26.6,
+      "y_m": -37.8,
+      "radius_m": 4.07,
+      "mapped": true
+    }
+  ],
+  "faults": [
+    {
+      "kind": "odometry_drift",
+      "at_s": 15,
+      "x_per_m": 0.0315,
+      "y_per_m": 0.0778,
+      "silent": false
+    }
+  ],
+  "updates": []
+}
