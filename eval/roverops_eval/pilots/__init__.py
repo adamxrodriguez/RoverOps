@@ -17,9 +17,10 @@ class Pilot(Protocol):
 
 def load(name: str) -> Pilot:
     """An unknown name is an error. It never falls back to some other pilot."""
+    from .planner import Planner
     from .simple import Nothing, Straight
 
-    pilots = {pilot.name: pilot for pilot in (Nothing, Straight)}
+    pilots = {pilot.name: pilot for pilot in (Nothing, Straight, Planner)}
     if name not in pilots:
         raise ValueError(f"No pilot named {name!r}. Choose from: {', '.join(pilots)}")
     return pilots[name]()
