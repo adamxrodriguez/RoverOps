@@ -33,9 +33,12 @@ add_library(roverops_core core/src/rover.cpp core/src/world.cpp core/src/fault.c
 target_include_directories(roverops_core PUBLIC core/include)
 target_link_libraries(roverops_core PUBLIC roverops_options)
 
-add_library(roverops_mission mission/src/link.cpp mission/src/wire.cpp mission/src/mission.cpp mission/src/episode.cpp mission/src/grader.cpp)
+add_library(roverops_mission mission/src/link.cpp mission/src/wire.cpp mission/src/mission.cpp mission/src/episode.cpp mission/src/grader.cpp mission/src/episode_protocol.cpp)
 target_include_directories(roverops_mission PUBLIC mission/include)
 target_link_libraries(roverops_mission PUBLIC roverops_core roverops_json)
+
+add_executable(roverops_episode mission/src/episode_main.cpp)
+target_link_libraries(roverops_episode PRIVATE roverops_mission)
 
 add_library(roverops_service service/src/simulation.cpp service/src/protocol.cpp)
 target_include_directories(roverops_service PUBLIC service/include)
@@ -47,7 +50,7 @@ target_compile_definitions(roverops PRIVATE CPPHTTPLIB_WEBSOCKET_MAX_PAYLOAD_LEN
 target_link_libraries(roverops PRIVATE roverops_service)
 
 if(BUILD_TESTING)
-  add_executable(roverops_tests tests/rover_tests.cpp tests/world_tests.cpp tests/fault_tests.cpp tests/link_tests.cpp tests/scenario_tests.cpp tests/mission_tests.cpp tests/episode_tests.cpp tests/grader_tests.cpp tests/service_tests.cpp)
+  add_executable(roverops_tests tests/rover_tests.cpp tests/world_tests.cpp tests/fault_tests.cpp tests/link_tests.cpp tests/scenario_tests.cpp tests/mission_tests.cpp tests/episode_tests.cpp tests/grader_tests.cpp tests/episode_protocol_tests.cpp tests/service_tests.cpp)
   target_include_directories(roverops_tests SYSTEM PRIVATE third_party/doctest)
   target_link_libraries(roverops_tests PRIVATE roverops_service)
   add_test(NAME roverops_unit COMMAND roverops_tests)

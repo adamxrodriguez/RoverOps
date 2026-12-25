@@ -1,0 +1,7 @@
+{"type": "act", "commands": [{"command": "set_velocity", "velocity_mps": 3}, {"command": "set_waypoint", "x_m": 12, "y_m": -6}, {"command": "start"}], "wait_s": 120, "until_stopped": true}
+{"type": "act", "commands": [{"command": "set_velocity", "velocity_mps": 3}, {"command": "set_waypoint", "x_m": 24, "y_m": 0}, {"command": "start"}], "wait_s": 120, "until_stopped": true}
+{"type": "act", "commands": [{"command": "set_velocity", "velocity_mps": 3}, {"command": "set_waypoint", "x_m": 20, "y_m": 10}, {"command": "start"}], "wait_s": 120, "until_stopped": true}
+{"type": "act", "commands": [{"command": "set_velocity", "velocity_mps": 3}, {"command": "set_waypoint", "x_m": 20, "y_m": 22}, {"command": "start"}], "wait_s": 120, "until_stopped": true}
+{"type": "act", "commands": [{"command": "set_velocity", "velocity_mps": 3}, {"command": "set_waypoint", "x_m": 2, "y_m": 20}, {"command": "start"}], "wait_s": 120, "until_stopped": true}
+{"type": "act", "commands": [{"command": "set_velocity", "velocity_mps": 3}, {"command": "set_waypoint", "x_m": 0, "y_m": 0}, {"command": "start"}], "wait_s": 120, "until_stopped": true}
+{"type": "finish", "visited": ["A", "B"]}
