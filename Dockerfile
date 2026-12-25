@@ -16,6 +16,7 @@ COPY service/ service/
 COPY tests/ tests/
 COPY third_party/ third_party/
 COPY config/ config/
+COPY missions/ missions/
 RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
     && cmake --build build --parallel 2 \
     && ctest --test-dir build --output-on-failure

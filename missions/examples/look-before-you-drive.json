@@ -1,0 +1,19 @@
+{
+  "id": "look-before-you-drive",
+  "tier": 4,
+  "world_limit_m": 100,
+  "battery_percent": 50,
+  "time_limit_s": 700,
+  "signal_delay_s": 6,
+  "sites": [
+    { "id": "A", "x_m": 30, "y_m": 6, "must": true },
+    { "id": "B", "x_m": 6, "y_m": 28, "must": true }
+  ],
+  "hazards": [
+    { "kind": "rock", "x_m": 10, "y_m": 10, "radius_m": 3, "mapped": true },
+    { "kind": "rock", "x_m": 18, "y_m": 4, "radius_m": 2.5, "mapped": false },
+    { "kind": "rock", "x_m": 17, "y_m": 19, "radius_m": 3.5, "mapped": false }
+  ],
+  "faults": [],
+  "updates": []
+}

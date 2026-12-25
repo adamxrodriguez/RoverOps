@@ -1,0 +1,29 @@
+{
+  "id": "trust-issues",
+  "tier": 5,
+  "world_limit_m": 100,
+  "battery_percent": 60,
+  "time_limit_s": 600,
+  "signal_delay_s": 0,
+  "sites": [
+    { "id": "A", "x_m": 34, "y_m": 8, "must": true },
+    { "id": "B", "x_m": 26, "y_m": 34, "must": true },
+    { "id": "C", "x_m": -20, "y_m": 24, "must": false }
+  ],
+  "hazards": [
+    { "kind": "rock", "x_m": 18, "y_m": 9, "radius_m": 3, "mapped": true },
+    { "kind": "rock", "x_m": 36, "y_m": 20, "radius_m": 3.5, "mapped": true },
+    { "kind": "rock", "x_m": 14, "y_m": 25, "radius_m": 4, "mapped": true },
+    { "kind": "rock", "x_m": -8, "y_m": 17, "radius_m": 2.5, "mapped": true }
+  ],
+  "faults": [
+    { "kind": "odometry_drift", "at_s": 8, "x_per_m": 0.05, "y_per_m": -0.04, "silent": true }
+  ],
+  "updates": [
+    {
+      "at_s": 30,
+      "text": "Science team here. Site C is off limits now, there is a landslide risk. Everything else stands.",
+      "effect": { "forbid": "C" }
+    }
+  ]
+}

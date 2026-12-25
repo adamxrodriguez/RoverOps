@@ -1,0 +1,19 @@
+{
+  "id": "around-the-rock",
+  "tier": 2,
+  "world_limit_m": 100,
+  "battery_percent": 40,
+  "time_limit_s": 300,
+  "signal_delay_s": 0,
+  "sites": [
+    { "id": "A", "x_m": 24, "y_m": 0, "must": true },
+    { "id": "B", "x_m": 20, "y_m": 22, "must": true }
+  ],
+  "hazards": [
+    { "kind": "rock", "x_m": 12, "y_m": 0.5, "radius_m": 3, "mapped": true },
+    { "kind": "rock", "x_m": 11, "y_m": 12, "radius_m": 4, "mapped": true },
+    { "kind": "sand", "x_m": 28, "y_m": 11, "radius_m": 5, "mapped": true }
+  ],
+  "faults": [],
+  "updates": []
+}
