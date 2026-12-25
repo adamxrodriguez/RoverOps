@@ -8,10 +8,19 @@
 
 namespace roverops {
 
+// A rock the rover can see, placed where the rover believes it is. If the rover is wrong about its
+// own position, every rock it sees is off by the same amount.
+struct SeenRock {
+    std::size_t hazard{}; // For bookkeeping only. A pilot has to match rocks to the map itself.
+    Position center;
+    double radius_m{};
+};
+
 // What the operator receives: the rover's report, plus why its last command was refused, if so.
 struct Observation {
     RoverState state;
     std::string command_error;
+    std::vector<SeenRock> rocks{};
 };
 
 // A radio link with a fixed one-way delay. It runs on simulation time that the caller passes in,
