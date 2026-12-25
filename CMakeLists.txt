@@ -33,13 +33,13 @@ add_library(roverops_core core/src/rover.cpp core/src/world.cpp core/src/fault.c
 target_include_directories(roverops_core PUBLIC core/include)
 target_link_libraries(roverops_core PUBLIC roverops_options)
 
-add_library(roverops_mission mission/src/link.cpp)
+add_library(roverops_mission mission/src/link.cpp mission/src/wire.cpp)
 target_include_directories(roverops_mission PUBLIC mission/include)
-target_link_libraries(roverops_mission PUBLIC roverops_core)
+target_link_libraries(roverops_mission PUBLIC roverops_core roverops_json)
 
 add_library(roverops_service service/src/simulation.cpp service/src/protocol.cpp)
 target_include_directories(roverops_service PUBLIC service/include)
-target_link_libraries(roverops_service PUBLIC roverops_mission roverops_json Threads::Threads)
+target_link_libraries(roverops_service PUBLIC roverops_mission Threads::Threads)
 
 add_executable(roverops service/src/main.cpp service/src/api_server.cpp)
 target_include_directories(roverops SYSTEM PRIVATE third_party/httplib)

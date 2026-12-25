@@ -1,5 +1,6 @@
 #pragma once
 #include "roverops/simulation.hpp"
+#include "roverops/wire.hpp"
 #include <filesystem>
 #include <nlohmann/json.hpp>
 #include <string>
@@ -20,7 +21,6 @@ struct AppConfig {
     void validate() const;
 };
 AppConfig load_config(const std::filesystem::path& path);
-Command parse_command(const nlohmann::json& payload);
 // What an operator may know up front. Faults are left out on purpose: finding them is the job.
 nlohmann::json public_config_json(const AppConfig& config);
 nlohmann::json telemetry_json(const Snapshot& snapshot);
