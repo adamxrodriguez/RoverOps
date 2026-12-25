@@ -12,3 +12,5 @@ dashboard/playwright-report/
 *.tsbuildinfo
 .vercel/
 .remote/
+__pycache__/
+.pytest_cache/
