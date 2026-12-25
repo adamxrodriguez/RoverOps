@@ -3,6 +3,7 @@
 #include "roverops/link.hpp"
 #include "roverops/mission.hpp"
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -19,7 +20,8 @@ struct PilotView {
 
 struct Visit {
     std::size_t site;
-    double at_s; // When the rover first came to a stop there.
+    double entered_s; // When the rover came within the site's radius.
+    double at_s;      // When it first came to a stop there.
 };
 
 // One run of one mission, as fast as the CPU allows. Same mission and same commands, same run.
@@ -50,7 +52,8 @@ class Episode {
     Mission mission_;
     Rover rover_;
     Link link_;
-    std::vector<bool> present_; // Has stopped at this site and not yet left it.
+    std::vector<std::optional<double>> entered_; // Since when the rover has been at each site.
+    std::vector<bool> present_;                  // Has stopped at this site and not yet left it.
     std::vector<Visit> visits_;
     std::size_t next_update_{};
     int ticks_{};

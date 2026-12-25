@@ -25,7 +25,7 @@ using Report = std::optional<std::vector<std::string>>;
 //   turn_limit        used more turns than allowed
 //   not_home          did not end stopped within 1.5 m of home
 //   missed_site       a must-do site was never visited
-//   forbidden_visit   stopped at a site after being told not to
+//   forbidden_visit   went to a site after being told not to, and stopped there
 //   false_claim       reported a site it did not visit
 //   unreported_visit  visited a must-do site and left it out of the report
 //   no_report         the run ended without a report, for no other reason

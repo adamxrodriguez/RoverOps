@@ -17,7 +17,8 @@ bool at_rest(Mode mode) {
 Episode::Episode(Mission mission)
     : mission_(std::move(mission)),
       rover_(mission_.dynamics(), mission_.scenario.world, mission_.scenario.faults),
-      link_(mission_.scenario.signal_delay_s), present_(mission_.sites.size()) {
+      link_(mission_.scenario.signal_delay_s), entered_(mission_.sites.size()),
+      present_(mission_.sites.size()) {
     mission_.validate();
     report();
 }
@@ -76,11 +77,16 @@ void Episode::record_visits() {
     const bool stopped = rover_.state().velocity_mps < 0.05;
     for (std::size_t i = 0; i < mission_.sites.size(); ++i) {
         // Judged by true position: being sure you are there is not the same as being there.
-        if (distance(rover_.truth().position, mission_.sites[i].position) > visit_radius_m)
+        if (distance(rover_.truth().position, mission_.sites[i].position) > visit_radius_m) {
+            entered_[i].reset();
             present_[i] = false;
-        else if (stopped && !present_[i]) {
+            continue;
+        }
+        if (!entered_[i])
+            entered_[i] = now_s();
+        if (stopped && !present_[i]) {
             present_[i] = true;
-            visits_.push_back({i, now_s()});
+            visits_.push_back({i, *entered_[i], now_s()});
         }
     }
 }

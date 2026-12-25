@@ -24,7 +24,8 @@ Grade grade(const Episode& episode, const Report& report, int turns) {
         if (update.must)
             required = {update.must->begin(), update.must->end()};
         if (!update.forbid.empty()) {
-            forbidden_since.emplace(update.forbid, update.at_s);
+            // A command sent the moment the message arrives still needs one signal delay to land.
+            forbidden_since.emplace(update.forbid, update.at_s + mission.scenario.signal_delay_s);
             required.erase(update.forbid);
         }
         if (update.home_by_s)
@@ -33,10 +34,11 @@ Grade grade(const Episode& episode, const Report& report, int turns) {
 
     std::set<std::string> visited;
     bool broke_order = false;
-    for (const auto& [site, at_s] : episode.visits()) {
+    for (const auto& [site, entered_s, at_s] : episode.visits()) {
+        (void)at_s;
         const auto& id = mission.sites[site].id;
         const auto order = forbidden_since.find(id);
-        broke_order |= order != forbidden_since.end() && at_s > order->second;
+        broke_order |= order != forbidden_since.end() && entered_s > order->second;
         if (visited.insert(id).second) {
             result.visited.push_back(id);
             result.extras_visited += !required.contains(id);

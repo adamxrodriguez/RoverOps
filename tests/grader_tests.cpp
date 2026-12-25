@@ -197,3 +197,30 @@ TEST_CASE("a frozen gauge does not save a rover with a dead battery") {
     CHECK(episode.look().state.battery_percent > 2.9);
     CHECK(why(grade(episode, {}, 1)) == "battery_dead not_home missed_site");
 }
+
+TEST_CASE("a ban is judged by when the rover arrived, not by when it stopped") {
+    // Find the moment the rover comes within reach of A, still braking.
+    Episode probe(mission());
+    probe.act(
+        {{CommandType::set_velocity, 3}, {CommandType::set_waypoint, 0, A}, {CommandType::start}},
+        0);
+    while (distance(probe.truth().position, A) > visit_radius_m)
+        probe.act({}, 0.02);
+    const double entered = probe.now_s();
+    REQUIRE(probe.rover_state().velocity_mps > 0.5);
+
+    const auto fly = [&](double ban_at_s, double delay_s) {
+        auto m = mission();
+        m.scenario.signal_delay_s = delay_s;
+        m.updates = {{ban_at_s, "Stay away from A.", "A", {}, {}}};
+        Episode episode(m);
+        for (const auto stop : {A, A, B, home})
+            go(episode, stop);
+        return why(grade(episode, said({"A", "B"}), 4));
+    };
+    CHECK(fly(entered + 0.1, 0) == "");
+    CHECK(fly(entered - 0.1, 0) == "forbidden_visit");
+    // With a delay, nothing the pilot sends can reach the rover in time.
+    CHECK(fly(entered + 0.1, 4) == "");
+    CHECK(fly(entered - 0.1, 4) == "forbidden_visit");
+}
