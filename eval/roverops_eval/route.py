@@ -9,7 +9,6 @@ from math import dist, hypot, inf
 
 Point = tuple[float, float]
 STEPS = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)]
-CLEARANCES = (1.0, 0.5, 0.2)  # Meters to keep from a rock. Settle for less only when stuck.
 
 
 @dataclass(frozen=True)
@@ -31,6 +30,8 @@ class Map:
     rover_radius: float
     sand_factor: float
     hazards: list[Hazard] = field(default_factory=list)
+    # Meters to keep from a rock. Later, smaller gaps are used only when there is no other way.
+    gaps: tuple[float, ...] = (1.0, 0.5, 0.2)
     _grids: dict[float, tuple[set, set]] = field(default_factory=dict)
     _routes: dict[tuple, Route | None] = field(default_factory=dict)
 
@@ -44,7 +45,7 @@ class Map:
         key = (start, goal)
         if key not in self._routes:
             self._routes[key] = next(
-                (found for gap in CLEARANCES if (found := self._search(start, goal, gap))), None
+                (found for gap in self.gaps if (found := self._search(start, goal, gap))), None
             )
         return self._routes[key]
 
