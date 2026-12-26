@@ -1,11 +1,15 @@
-"""Finds routes with A* on a 1 m grid. Costs are in meters, with sand counted at its battery price."""
+"""Finds routes with A* on a 1 m grid. Costs are in meters, with sand counted at its battery price.
+
+Costs are added with fsum because sum() rounds differently before Python 3.12, and one missed tie
+is enough to change a route.
+"""
 
 from __future__ import annotations
 
 import itertools
 from dataclasses import dataclass, field
 from heapq import heappop, heappush
-from math import dist, hypot, inf
+from math import dist, fsum, hypot, inf
 
 Point = tuple[float, float]
 STEPS = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)]
@@ -60,7 +64,7 @@ class Map:
         """The price of driving straight from a to b, ignoring rocks."""
         length = dist(a, b)
         parts = max(1, int(length / 0.5))
-        price = sum(
+        price = fsum(
             self.sand_factor if self.in_sand(between(a, b, (i + 0.5) / parts)) else 1.0
             for i in range(parts)
         )
@@ -136,7 +140,7 @@ class Map:
             while j > i + 1:
                 if self.clear(points[i], points[j], gap * 0.9):
                     direct = self.straight_cost(points[i], points[j])
-                    if direct <= sum(prices[i:j]) + 0.01:
+                    if direct <= fsum(prices[i:j]) + 0.01:
                         break
                 j -= 1
             stops.append(points[j])

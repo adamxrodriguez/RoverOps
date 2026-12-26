@@ -19,11 +19,14 @@ jobs:
         run: ./scripts/build.sh
   missions:
     runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
       - name: Check that the held-out missions are untouched
         run: sha256sum --check --quiet SHA256SUMS
         working-directory: missions/heldout

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from itertools import pairwise, permutations
-from math import dist, inf
+from math import dist, fsum, inf
 
 from ..client import Episode, command, velocity, waypoint
 from ..route import Hazard, Map, Point, between
@@ -132,7 +132,7 @@ class Planner:
 
     def tour_cost(self, order: tuple[str, ...]) -> float:
         stops = [self.here(), *(self.sites[name] for name in order), self.home]
-        return sum(self.map.cost(a, b) for a, b in pairwise(stops))
+        return fsum(self.map.cost(a, b) for a, b in pairwise(stops))
 
     def detour_cost(self, name: str) -> float:
         return self.tour_cost((name,))
