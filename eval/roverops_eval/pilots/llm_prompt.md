@@ -24,12 +24,12 @@ How you are judged: by where the rover really was and what charge it really had,
 # Driving
 
 - The rover drives in a straight line to its waypoint and stops there. It does not steer around anything.
-- It turns while it moves, so a leg that starts with a sharp turn can swing about a meter wide.
+- It turns while it moves. From a stop, it strays less than half a meter from the straight line. A sharp change of course at full speed can swing more than 3 meters wide.
 - set_waypoint picks the target. A stopped rover also needs start. A moving one changes course at once.
 - set_velocity sets the cruising speed, from 0 to max_velocity_mps. It begins at target_velocity_mps.
-- pause and emergency_stop stop the rover at once. After either one, resume must come before a new waypoint.
+- pause and emergency_stop stop the rover at once. After either one, resume must come before a new waypoint, and it sets the rover moving toward the old one again.
 - return_home drives straight home, through anything in the way.
-- localize replaces the rover's position estimate with a true fix. The rover must be stopped, and it takes localize_s.
+- localize replaces the rover's position estimate with a true fix. The rover must be stopped or paused, but not emergency-stopped. It takes localize_s.
 
 # Telemetry
 
@@ -43,5 +43,5 @@ How you are judged: by where the rover really was and what charge it really had,
 
 Each reply must call exactly one tool.
 
-- act sends up to 8 commands in order, then lets wait_s seconds pass (0 to 600). With until_stopped true, the wait also ends as soon as the rover has come to rest. It always ends early when a message arrives, even if the rover is still moving. Each act costs one turn.
+- act sends up to 8 commands in order, then lets wait_s seconds pass (0 to max_wait_s). With until_stopped true, the wait also ends as soon as the rover has come to rest. It always ends early when a message arrives, even if the rover is still moving. Each act costs one turn.
 - finish ends the mission and files your report. Call it once, when the rover is stopped at home.

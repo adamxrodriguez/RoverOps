@@ -6,9 +6,9 @@ from stand_in import MODEL, StandIn, say, thought, tool
 
 from roverops_eval import claude
 from roverops_eval.claude import ApiError, Budget, Claude, Price
-from roverops_eval.client import ROOT
+from roverops_eval.client import ROOT, Episode, command, velocity, waypoint
 from roverops_eval.pilots import load
-from roverops_eval.pilots.llm import NUDGE, NUDGES, TOOLS, Llm
+from roverops_eval.pilots.llm import NUDGE, NUDGES, PROMPT, TOOLS, Llm
 from roverops_eval.runner import fly
 
 ROCK = ROOT / "missions" / "examples" / "around-the-rock.json"
@@ -166,6 +166,33 @@ def test_an_unreachable_model_stops_the_run_instead_of_scoring_zero():
 def test_a_model_is_not_a_pilot_you_can_load_by_name():
     with pytest.raises(ValueError, match="No pilot named"):
         load(MODEL)
+
+
+def test_the_instructions_cover_every_rule_and_command():
+    with Episode(ROCK) as episode:
+        missing = [rule for rule in episode.brief["rules"] if rule not in PROMPT]
+    assert missing == []
+    commands = TOOLS[0]["input_schema"]["properties"]["commands"]["items"]["anyOf"]
+    for each in commands:
+        for name in each["properties"]["command"]["enum"]:
+            assert name in PROMPT
+
+
+@pytest.mark.parametrize(
+    ("first_leg", "low", "high"),
+    [((15, 0, 60, True), 0.1, 0.5), ((60, 0, 10, False), 3.0, 4.0)],
+    ids=["from a stop", "at full speed"],
+)
+def test_the_instructions_are_right_about_turning(tmp_path, first_leg, low, high):
+    """Drive out along x, turn right around, and see how far the rover strays from the line."""
+    path = tmp_path / "open.json"
+    path.write_text(json.dumps(json.loads(ROCK.read_text()) | {"hazards": []}))
+    x, y, wait_s, until_stopped = first_leg
+    with Episode(path) as episode:
+        episode.act([velocity(3), waypoint(x, y), command("start")], wait_s, until_stopped)
+        episode.act([waypoint(-20, 0), command("start")], 0)
+        track = [episode.act([], 0.25)["reported"]["position"]["y_m"] for _ in range(40)]
+    assert low < max(map(abs, track)) < high
 
 
 def test_tools_stay_inside_what_strict_mode_accepts():
