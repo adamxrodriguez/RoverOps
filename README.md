@@ -102,7 +102,7 @@ flowchart LR
 core/           Deterministic model, commands, state, dynamics, hazards, faults
 mission/        Signal delay, mission files, headless runner, grader
 missions/       Example missions and the frozen held-out set
-eval/           Python pilots, mission generator, scoreboard
+eval/           Python pilots, LLM pilot, mission generator, scoreboard
 service/        Threaded simulation, configuration, JSON, HTTP/WebSocket, CLI
 dashboard/      React console and process/browser acceptance tests
 tests/          C++ domain, protocol, configuration, and concurrency tests
@@ -328,6 +328,19 @@ python3 eval score --traces traces    # Keep every line each pilot saw and sent.
 
 This needs Python 3.11+ and nothing else. Missions come from seeds, and training seeds
 never overlap the held-out ones. See [the design](docs/PHASE2.md).
+
+### A language model at the controls
+
+A Claude model can fly the same missions through two tools, `act` and `finish`. No model
+has flown the held-out missions yet, so there is no score for one here.
+
+```sh
+python3 eval llm practice             # Six practice missions, then a price for the full run.
+python3 eval llm heldout --cap 50     # The 60 held-out missions, once, for at most $50.
+```
+
+This costs money. It asks for an Anthropic API key, keeps the key out of every file, and
+stops before the cap is passed. [How the runs are kept honest](docs/PHASE2.md#a-model-at-the-controls).
 
 ## Verify and develop
 

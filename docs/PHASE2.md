@@ -78,3 +78,40 @@ too easy or too hard for the planner.
 
 Held-out missions use seeds from 1,000,000 up, and training uses seeds below that. The
 two sets also word their messages differently.
+
+## A model at the controls
+
+The [LLM pilot](../eval/roverops_eval/pilots/llm.py) gives a Claude model the same lines
+every other pilot gets. Its [instructions](../eval/roverops_eval/pilots/llm_prompt.md) are
+the rules of the world, the same for every mission. They say that an instrument can fail
+while reporting `nominal`. They don't say when it has, or how to tell.
+
+What counts as the model's failure, and what stops the run instead:
+
+| What happens | Result |
+| --- | --- |
+| A reply is cut off or refused | Mission failed, never asked again |
+| A reply calls no tool | Two reminders per mission, then failed |
+| A command makes no sense | The model sees the error, and it costs a turn |
+| 80 turns are used up | Mission failed |
+| The API is busy or a connection drops | Same request again, up to 6 tries, logged |
+| The API can't be reached, or another model answers | The whole run stops with an error |
+| The next request could pass the spending cap | The whole run stops before sending it |
+
+A stopped run is never scored and nothing takes the model's place. The same command
+continues it. Finished missions stay finished, and a mission that was cut short starts
+over. Published results list those.
+
+Rules that protect the score:
+
+- **Practice first.** Six new missions from training seeds, with the same prompt and
+  settings, before the held-out set can be flown.
+- **One held-out run per model.** Changing the prompt afterwards doesn't buy another.
+- **Everything is logged.** Each mission's file has the git commit, the mission's hash, the
+  exact model id the API returned, response ids, token counts, and every message both ways.
+  That is enough to rebuild every request.
+- **Tests can't leak into scores.** They use a script that calls itself "stand-in, not a
+  model". Publishing accepts replies from the real API only, and only for all 60 missions.
+
+The one-run rule lives in the log folder on the machine that flew, so it guards against
+mistakes, not against someone set on cheating.
