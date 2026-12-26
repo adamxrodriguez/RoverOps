@@ -8,7 +8,7 @@ import os
 from getpass import getpass
 from pathlib import Path
 
-from . import llm_run
+from . import llm_results, llm_run
 from .claude import PRICES, ApiError, BudgetReached, Claude
 from .generate import TIERS, make_tier, write
 from .pilots import load
@@ -38,7 +38,7 @@ def main(arguments: list[str] | None = None) -> int:
     action.add_argument("--check", action="store_true", help="fail if the README is out of date")
     score.set_defaults(run=run_score)
     model = commands.add_parser("llm", help="fly missions with a Claude model. Costs money")
-    model.add_argument("part", choices=["practice", "heldout"])
+    model.add_argument("part", choices=["practice", "heldout", "publish"])
     model.add_argument("--model", choices=list(PRICES), default="claude-opus-5-6")
     model.add_argument("--effort", choices=["low", "medium", "high"], default="medium")
     model.add_argument("--cap", type=float, help="most dollars to spend (practice: 10)")
@@ -89,6 +89,8 @@ def run_score(options: argparse.Namespace) -> int:
 def run_llm(options: argparse.Namespace) -> int:
     model, effort = options.model, options.effort
     practice = options.part == "practice"
+    if options.part == "publish":
+        return publish_llm(model)
     if options.cap is None and not practice:
         raise SystemExit("Set the most you want to spend, like --cap 50")
     setup = Llm(None, model, effort).setup_sha256()
@@ -118,6 +120,17 @@ def run_llm(options: argparse.Namespace) -> int:
             f"They can be flown once: python3 eval llm heldout --model {model} "
             f"--effort {effort} --cap {math.ceil(estimate * 1.5)}"
         )
+    else:
+        print(f"\nTo publish: python3 eval llm publish --model {model}")
+    return 0
+
+
+def publish_llm(model: str) -> int:
+    try:
+        found = llm_results.results(llm_run.heldout_folder(model), model)
+    except llm_results.NotPublishable as problem:
+        raise SystemExit(f"Not published. {problem}") from None
+    print(f"Wrote {llm_results.save(found)}. Now run: python3 eval score --publish")
     return 0
 
 

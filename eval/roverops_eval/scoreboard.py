@@ -77,7 +77,9 @@ def table(rows: list[dict]) -> str:
     wins = Counter((row["pilot"], row["tier"]) for row in rows if row["success"])
     flown = Counter((row["pilot"], row["tier"]) for row in rows)
     lines = [
-        "| Tier | " + " | ".join(name.capitalize() for name in names) + " |",
+        "| Tier | "
+        + " | ".join(name if "-" in name else name.capitalize() for name in names)
+        + " |",
         "| --- |" + " ---: |" * len(names),
     ]
     for tier in sorted({row["tier"] for row in rows}):
@@ -89,6 +91,27 @@ def table(rows: list[dict]) -> str:
     ]
     lines.append("| **All** | " + " | ".join(totals) + " |")
     return "\n".join(lines)
+
+
+def frozen_missions(folder: Path) -> list[tuple[str, str]]:
+    """The id and hash of every frozen mission."""
+    lines = (folder / "SHA256SUMS").read_text().splitlines()
+    return sorted((name.removesuffix(".json"), digest) for digest, name in map(str.split, lines))
+
+
+def published_models() -> list[dict]:
+    """Rows for every model with published results. These cannot be replayed for free, so check
+    that they are at least about the missions in this folder."""
+    rows = []
+    for path in sorted(RESULTS.parent.glob("*.json")):
+        if path == RESULTS:
+            continue
+        missions = json.loads(path.read_text())["missions"]
+        flown = sorted((row["mission"], row["mission_sha256"]) for row in missions)
+        if flown != frozen_missions(HELDOUT):
+            raise ValueError(f"{path.name} is not about the current held-out missions")
+        rows += missions
+    return rows
 
 
 def results_text(rows: list[dict]) -> str:
@@ -104,7 +127,7 @@ def readme_text(current: str, rows: list[dict]) -> str:
 def publish(rows: list[dict]) -> None:
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
     RESULTS.write_text(results_text(rows))
-    README.write_text(readme_text(README.read_text(), rows))
+    README.write_text(readme_text(README.read_text(), rows + published_models()))
 
 
 def outdated(rows: list[dict]) -> list[str]:
@@ -113,6 +136,6 @@ def outdated(rows: list[dict]) -> list[str]:
     stale = []
     if not RESULTS.exists() or RESULTS.read_text() != results_text(rows):
         stale.append(str(RESULTS.relative_to(ROOT)))
-    if readme != readme_text(readme, rows):
+    if readme != readme_text(readme, rows + published_models()):
         stale.append(str(README.relative_to(ROOT)))
     return stale
