@@ -91,6 +91,11 @@ class Episode:
             raise Refused(reply.get("message", "finish was not accepted"))
         return reply
 
+    def give_up(self) -> dict:
+        """End the run without a report. That is a failed mission, and it is graded as one."""
+        self._process.stdin.close()
+        return self._read()
+
     def _write(self, line: dict) -> None:
         self.lines.append({"pilot": line})
         self._process.stdin.write(json.dumps(line) + "\n")

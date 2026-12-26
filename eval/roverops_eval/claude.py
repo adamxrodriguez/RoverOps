@@ -76,7 +76,7 @@ class Budget:
 
     def reserve(self, model: str, body: dict) -> float:
         price = PRICES[model]
-        # No text has more tokens than bytes, so this can only be too high.
+        # A token is usually several bytes, so counting one for each is always too high.
         prompt = len(json.dumps(body).encode()) * price.cache_write
         amount = (prompt + body["max_tokens"] * price.output) / 1_000_000
         with self._lock:

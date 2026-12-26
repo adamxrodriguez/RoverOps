@@ -1,4 +1,4 @@
-"""Pilots that use no AI. Each one flies an Episode and returns the sites it believes it visited."""
+"""Pilots. Each one flies an Episode and returns the sites it believes it visited."""
 
 from __future__ import annotations
 
