@@ -10,8 +10,7 @@ from __future__ import annotations
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-
-from typing_extensions import Self
+from typing import Self
 
 MODEL = "stand-in, not a model"
 USAGE = {
