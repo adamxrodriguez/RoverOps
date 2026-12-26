@@ -6,7 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from ..claude import ApiError, Claude
+from ..claude import VERSION, ApiError, Claude
 from ..client import Episode, MissionOver, Refused
 
 PROMPT = Path(__file__).with_name("llm_prompt.md").read_text()
@@ -96,10 +96,28 @@ class Llm:
             "cache_control": {"type": "ephemeral"},
         }
         self.messages: list[dict] = []
+        self.calls: list[dict] = []
 
     def setup_sha256(self) -> str:
         """Changes if the prompt, the tools or any setting does."""
-        return hashlib.sha256(json.dumps(self.setup, sort_keys=True).encode()).hexdigest()
+        everything = json.dumps([self.setup, NUDGE, NUDGES], sort_keys=True)
+        return hashlib.sha256(everything.encode()).hexdigest()
+
+    def record(self) -> dict:
+        """Everything said to the model and everything it said back.
+
+        Request number i was `setup` plus the first `calls[i]["messages_sent"]` of `messages`, and
+        the message after those is its reply. That is enough to rebuild every request exactly.
+        """
+        return {
+            "endpoint": self.claude.address,
+            "api_version": VERSION,
+            "setup_sha256": self.setup_sha256(),
+            "setup": self.setup,
+            "cost_usd": round(sum(call["cost_usd"] for call in self.calls), 6),
+            "calls": self.calls,
+            "messages": self.messages,
+        }
 
     def fly(self, episode: Episode) -> list[str]:
         self._hear(episode.brief)
@@ -123,11 +141,23 @@ class Llm:
                     self._hear({"type": "error", "message": str(refused)}, call["id"])
 
     def _ask(self) -> dict:
-        reply = self.claude.create({**self.setup, "messages": self.messages})["message"]
+        answer = self.claude.create({**self.setup, "messages": self.messages})
+        reply = answer.pop("message")
+        self.calls.append(
+            {
+                "messages_sent": len(self.messages),
+                "response_id": reply["id"],
+                **answer,
+                "model": reply["model"],
+                "stop_reason": reply["stop_reason"],
+                "stop_details": reply.get("stop_details"),
+                "usage": reply["usage"],
+            }
+        )
+        self.messages.append({"role": "assistant", "content": reply["content"]})
         wanted, got = self.setup["model"], reply["model"]
         if got != wanted and not got.startswith(f"{wanted}-"):  # A dated name is the same model.
             raise ApiError(f"Asked for {wanted} but {got} answered")
-        self.messages.append({"role": "assistant", "content": reply["content"]})
         return reply
 
     def _hear(self, line: dict, call: str | None = None) -> None:

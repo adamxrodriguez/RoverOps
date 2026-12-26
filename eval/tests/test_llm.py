@@ -72,6 +72,39 @@ def test_the_conversation_only_grows_and_replies_go_back_unchanged():
     assert pilot.messages[: len(requests[-1]["messages"])] == requests[-1]["messages"]
 
 
+def test_the_record_can_rebuild_every_request():
+    _, pilot, requests = run([AROUND[0], {"status": 529}, *AROUND[1:]])
+    record = json.loads(json.dumps(pilot.record()))
+    rebuilt = [
+        {**record["setup"], "messages": record["messages"][: call["messages_sent"]]}
+        for call in record["calls"]
+    ]
+    assert rebuilt == [requests[0], *requests[2:]]  # One of them was sent twice.
+    assert record["messages"][-1]["content"][0]["name"] == "finish"
+
+
+def test_the_record_names_the_model_and_every_request():
+    _, pilot, _ = run([AROUND[0], {"status": 529}, *AROUND[1:]])
+    record = pilot.record()
+    first, second = record["calls"][:2]
+    assert first["response_id"] == "standin_0"
+    assert first["request_id"] == "standin_request_1"
+    assert first["model"] == MODEL
+    assert first["usage"]["output_tokens"] == 200
+    assert first["retries"] == []
+    assert "529" in second["retries"][0]
+    assert record["cost_usd"] == pytest.approx(sum(call["cost_usd"] for call in record["calls"]))
+    assert "not-a-key" not in json.dumps(record)
+
+
+def test_any_change_to_the_setup_shows():
+    def digest(**options):
+        return Llm(Claude("not-a-key", Budget(1)), MODEL, **options).setup_sha256()
+
+    assert digest() == digest()
+    assert digest(effort="high") != digest()
+
+
 def test_a_tool_result_answers_the_call_that_asked():
     _, _, requests = run(AROUND)
     call = requests[1]["messages"][1]["content"][1]
