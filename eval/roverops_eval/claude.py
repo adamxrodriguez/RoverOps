@@ -68,9 +68,10 @@ class Budget:
     missions in the air, and it is checked before money is spent, not after.
     """
 
-    def __init__(self, limit: float):
+    def __init__(self, limit: float, spent: float = 0.0):
         self.limit = limit
-        self.spent = 0.0
+        self.spent = spent
+        self._closed = False
         self._reserved = 0.0
         self._lock = threading.Lock()
 
@@ -80,6 +81,8 @@ class Budget:
         prompt = len(json.dumps(body).encode()) * price.cache_write
         amount = (prompt + body["max_tokens"] * price.output) / 1_000_000
         with self._lock:
+            if self._closed:
+                raise BudgetReached("Stopped by you")
             if self.spent + self._reserved + amount > self.limit:
                 raise BudgetReached(
                     f"Stopped at ${self.spent:.2f} of the ${self.limit:.2f} cap. "
@@ -87,6 +90,10 @@ class Budget:
                 )
             self._reserved += amount
         return amount
+
+    def close(self) -> None:
+        """Let requests in the air land, and send no more."""
+        self._closed = True
 
     def settle(self, reserved: float, actual: float) -> None:
         with self._lock:

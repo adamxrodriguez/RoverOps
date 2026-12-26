@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 import argparse
+import math
+import os
+from getpass import getpass
 from pathlib import Path
 
+from . import llm_run
+from .claude import PRICES, ApiError, BudgetReached, Claude
 from .generate import TIERS, make_tier, write
 from .pilots import load
+from .pilots.llm import Llm
 from .runner import fly
-from .scoreboard import BASELINES, HELDOUT, outdated, play, publish, table
+from .scoreboard import BASELINES, HELDOUT, outdated, play, publish, summary, table
 
 
 def main(arguments: list[str] | None = None) -> int:
@@ -31,6 +37,13 @@ def main(arguments: list[str] | None = None) -> int:
     action.add_argument("--publish", action="store_true", help="update the README and results")
     action.add_argument("--check", action="store_true", help="fail if the README is out of date")
     score.set_defaults(run=run_score)
+    model = commands.add_parser("llm", help="fly missions with a Claude model. Costs money")
+    model.add_argument("part", choices=["practice", "heldout"])
+    model.add_argument("--model", choices=list(PRICES), default="claude-opus-5-6")
+    model.add_argument("--effort", choices=["low", "medium", "high"], default="medium")
+    model.add_argument("--cap", type=float, help="most dollars to spend (practice: 10)")
+    model.add_argument("--workers", type=int, default=4, help="missions in the air at once")
+    model.set_defaults(run=run_llm)
     options = parser.parse_args(arguments)
     return options.run(options)
 
@@ -71,3 +84,44 @@ def run_score(options: argparse.Namespace) -> int:
         print(f"\nOut of date: {', '.join(stale)}. Run: python3 eval score --publish")
         return 1
     return 0
+
+
+def run_llm(options: argparse.Namespace) -> int:
+    model, effort = options.model, options.effort
+    practice = options.part == "practice"
+    if options.cap is None and not practice:
+        raise SystemExit("Set the most you want to spend, like --cap 50")
+    setup = Llm(None, model, effort).setup_sha256()
+    try:
+        if practice:
+            missions = llm_run.practice_missions()
+            folder = llm_run.practice_folder(model, setup)
+        else:
+            llm_run.check_heldout(model, setup)
+            missions = llm_run.heldout_missions()
+            folder = llm_run.heldout_folder(model)
+        claude = Claude(api_key(), llm_run.budget(options.cap or 10.0, folder))
+        flown = llm_run.run(claude, model, effort, missions, folder, options.workers)
+    except (llm_run.NotAllowed, FileNotFoundError) as problem:
+        raise SystemExit(str(problem)) from None
+    except (ApiError, BudgetReached, KeyboardInterrupt) as stop:
+        raise SystemExit(
+            f"\nStopped. {stop}\n"
+            "Finished missions are saved. Run the same command again to fly the rest."
+        ) from None
+    print(f"\n{table([summary(trace) for trace in flown])}")
+    print(f"\nCost: ${llm_run.spent(folder):.2f}. Full logs: {folder}")
+    if practice:
+        estimate = llm_run.heldout_estimate(flown)
+        print(
+            f"\nGoing by these, the 60 held-out missions would cost about ${estimate:.0f}.\n"
+            f"They can be flown once: python3 eval llm heldout --model {model} "
+            f"--effort {effort} --cap {math.ceil(estimate * 1.5)}"
+        )
+    return 0
+
+
+def api_key() -> str:
+    """From the environment, or typed in without showing it. It is never saved."""
+    key = os.environ.get("ANTHROPIC_API_KEY") or getpass("Anthropic API key (hidden): ")
+    return key.strip()
