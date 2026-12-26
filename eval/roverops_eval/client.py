@@ -94,6 +94,7 @@ class Episode:
     def give_up(self) -> dict:
         """End the run without a report. That is a failed mission, and it is graded as one."""
         self._process.stdin.close()
+        self._process.stdin = None  # Before Python 3.13, communicate() trips over a closed pipe.
         return self._read()
 
     def _write(self, line: dict) -> None:
