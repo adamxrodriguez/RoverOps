@@ -16,20 +16,19 @@ PROMPT = Path(__file__).with_name("prompt.md").read_text()
 class Controls:
     """TRL offers every public method to the model as a tool, and reads the docstrings to it."""
 
-    def drive_to(self, x: float, y: float, speed: float = 2.0) -> str:
+    def drive_to(self, x: float, y: float) -> str:
         """
         Drive in a straight line to a point and stop there.
 
         Args:
             x: Where to go, in meters.
             y: Where to go, in meters.
-            speed: Meters per second, up to 3.
 
         Returns:
             What the rover reports after it stops.
         """
         commands = [
-            {"command": "set_velocity", "velocity_mps": speed},
+            {"command": "set_velocity", "velocity_mps": self._brief["rules"]["max_velocity_mps"]},
             {"command": "resume"},  # Refused unless the rover is paused, which does no harm.
             {"command": "set_waypoint", "x_m": x, "y_m": y},
             {"command": "start"},

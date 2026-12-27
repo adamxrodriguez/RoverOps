@@ -48,7 +48,7 @@ def fly_script(tokenizer, tmp_path, *replies, settings=None):
 
 
 def test_a_model_that_calls_the_right_tools_wins(tokenizer, tmp_path):
-    drives = [call("drive_to", x=x, y=y, speed=3) for x, y in ROUTE]
+    drives = [call("drive_to", x=x, y=y) for x, y in ROUTE]
     trace = fly_script(tokenizer, tmp_path, *drives, call("finish", visited=["A", "B"]))
     assert trace["result"]["success"], trace["result"]
     assert trace["pilot"] == "qwen3-1.7b-before"
@@ -56,7 +56,7 @@ def test_a_model_that_calls_the_right_tools_wins(tokenizer, tmp_path):
 
 
 def test_several_calls_in_one_reply_all_count(tokenizer, tmp_path):
-    drives = "\n".join(call("drive_to", x=x, y=y, speed=3) for x, y in ROUTE)
+    drives = "\n".join(call("drive_to", x=x, y=y) for x, y in ROUTE)
     trace = fly_script(tokenizer, tmp_path, f"{drives}\n{call('finish', visited=['A', 'B'])}")
     assert trace["result"]["success"]
 

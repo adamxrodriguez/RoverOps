@@ -35,7 +35,7 @@ def test_the_model_is_offered_these_tools_and_no_others():
 def test_a_rover_flies_reports_and_is_paid_by_the_grader(rover, tmp_path):
     assert rover.reset(mission="t2-1", prompt="ignored").startswith("You must visit: A")
     for x, y in [(12, -5), (24, 0), (20, 22), (3, 14), (0, 0)]:
-        assert "Rover arrived at" in rover.drive_to(x, y, 3)
+        assert "Rover arrived at" in rover.drive_to(x, y)
     assert rover.finish(["A", "B"]) == "The mission is over."
     assert rover.get_reward() == 1
     (entry,) = map(json.loads, (tmp_path / "tries.jsonl").read_text().splitlines())

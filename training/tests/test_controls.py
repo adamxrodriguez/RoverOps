@@ -28,7 +28,7 @@ def test_the_tools_can_win_a_mission():
     with Episode(EXAMPLES / "around-the-rock.json") as episode:
         rover = Direct(episode)
         for x, y in [(12, -5), (24, 0), (20, 22), (3, 14), (0, 0)]:
-            rover.drive_to(x, y, 3)
+            rover.drive_to(x, y)
         rover.finish([" A", "B\n"])
     assert rover.result["success"], rover.result
 
@@ -38,15 +38,15 @@ def test_drive_to_works_after_a_stop():
         rover = Direct(episode)
         episode.act([velocity(3), waypoint(12, -5), command("start")], 2)
         assert "paused" in rover.stop()
-        text = rover.drive_to(12, -5, 3)
+        text = rover.drive_to(12, -5)
     assert "arrived at (11.9, -4.9)" in text
     assert "Refused" not in text
 
 
 def test_only_real_refusals_are_shown():
     with Episode(EXAMPLES / "around-the-rock.json") as episode:
-        text = Direct(episode).drive_to(12, -5, 10)
-    assert "Refused: velocity_mps must be" in text
+        text = Direct(episode).drive_to(500, 0)
+    assert "Refused: " in text
     assert "Resume" not in text
 
 
