@@ -38,6 +38,19 @@ jobs:
           python -m pytest eval
       - name: Replay every baseline and compare with the README
         run: python eval score --check
+  training:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the episode program
+        run: ./scripts/build.sh
+      - name: Test the training environment and its reward
+        run: |
+          pip install pytest==9.1.1 openenv==1.2.0
+          python -m pytest training
   integration:
     runs-on: ubuntu-24.04
     steps:
