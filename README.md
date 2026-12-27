@@ -103,6 +103,7 @@ core/           Deterministic model, commands, state, dynamics, hazards, faults
 mission/        Signal delay, mission files, headless runner, grader
 missions/       Example missions and the frozen held-out set
 eval/           Python pilots, LLM pilot, mission generator, scoreboard
+training/       OpenEnv environment and GRPO training for a small open model
 service/        Threaded simulation, configuration, JSON, HTTP/WebSocket, CLI
 dashboard/      React console and process/browser acceptance tests
 tests/          C++ domain, protocol, configuration, and concurrency tests
@@ -341,6 +342,13 @@ python3 eval llm heldout --cap 50     # The 60 held-out missions, once, for at m
 
 This costs money. It asks for an Anthropic API key, keeps the key out of every file, and
 stops before the cap is passed. [How the runs are kept honest](docs/PHASE2.md#a-model-at-the-controls).
+
+### Training a small model
+
+[`training/`](training/README.md) offers the missions as an OpenEnv environment and trains
+Qwen3-1.7B on them with GRPO. The grader's verdict is the only reward, and a false report
+costs points. It has not been trained yet. When it is, before and after will be published
+together, whichever one is better.
 
 ## Verify and develop
 
