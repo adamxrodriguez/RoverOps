@@ -1,0 +1,7 @@
+# Everything training needs on a Linux machine with an NVIDIA GPU.
+torch==2.13.0
+transformers==5.27.1
+trl[vllm]==1.20.0
+vllm==0.30.0
+peft==0.22.0
+openenv==1.2.0

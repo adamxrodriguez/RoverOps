@@ -1,2 +1,6 @@
 line-length = 100
 target-version = "py311"
+
+[lint.isort]
+# roverops_env has to come before roverops_eval, because it is what puts eval/ on the path.
+known-first-party = ["controls", "evaluate", "publish", "roverops_env", "roverops_eval", "settings", "train"]
